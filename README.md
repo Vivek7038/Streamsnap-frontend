@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Streamsnap — Frontend
 
-## Getting Started
+Next.js 14 (App Router) · TypeScript · Tailwind CSS · Shadcn UI · Zustand
 
-First, run the development server:
+## Setup
 
 ```bash
+# 1. Copy the example env file and set your backend URL
+cp .env.local.example .env.local
+# Edit .env.local and set NEXT_PUBLIC_BACKEND_URL to wherever the FastAPI backend is running.
+# Default: http://localhost:8000
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server expects the FastAPI backend (BE-2/BE-3) to be running at the configured `NEXT_PUBLIC_BACKEND_URL` for all `/transcript` and `/generate` SSE calls.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+frontend/
+├── app/
+│   ├── layout.tsx        # Root layout — dark class applied globally
+│   ├── page.tsx          # Placeholder homepage (FE-2 adds URLInput + CustomizePanel)
+│   └── globals.css       # Tailwind v4 + Shadcn CSS variables
+├── components/
+│   └── ui/               # Shadcn primitives (button, etc.)
+├── lib/
+│   ├── utils.ts          # cn() helper (Shadcn)
+│   ├── localStorage.ts   # Preferences load/save/clear
+│   ├── api.ts            # postTranscript client → POST /transcript
+│   └── sseClient.ts      # runGenerate client → POST /generate (SSE stream)
+├── store/
+│   └── useStreamsnap.ts  # Zustand store — full run lifecycle + per-agent state
+└── types/
+    └── index.ts          # Shared TypeScript types (agents, SSE union, preferences)
+```
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Dark theme** is applied globally via `className="dark"` on `<html>` — no toggle in scope.
+- **Shadcn primitives** live under `components/ui/`.
+- **No Vercel AI SDK** and no `app/api/` route handlers — all backend calls go directly via CORS.
+- The SSE reader (`sseClient.ts`) uses a custom `fetch` + `ReadableStream` approach instead of `EventSource` because `EventSource` cannot POST a body.
