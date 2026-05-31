@@ -6,8 +6,8 @@ import type {
   UserPreferences,
 } from "@/types";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+const _raw = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+const BASE_URL = _raw.startsWith("http") ? _raw : `https://${_raw}`;
 
 // Canonical feature order for the /generate request body.
 // camelCase enabledFeatures keys map to snake_case feature strings.

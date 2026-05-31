@@ -413,7 +413,7 @@ export function SocialCard({ data, error, animDelay }: SocialCardProps) {
             <span className="text-[12px] font-semibold" style={{ color: "#60A5FA" }}>
               𝕏 / Twitter
             </span>
-            <CopyButton text={data.twitter} accent="#60A5FA" />
+            <CopyButton text={`${data.twitter}\n\n${shortUrl}`} accent="#60A5FA" />
           </div>
           <XPostMockup text={data.twitter} onPost={handleTwitter} />
         </div>

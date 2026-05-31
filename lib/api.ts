@@ -1,7 +1,7 @@
 import type { TranscriptErrorCode, TranscriptSuccess } from "@/types";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+const _raw = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+const BASE_URL = _raw.startsWith("http") ? _raw : `https://${_raw}`;
 
 type TranscriptResult =
   | { ok: true; data: TranscriptSuccess }
@@ -22,7 +22,8 @@ export async function postTranscript(url: string): Promise<TranscriptResult> {
       return {
         ok: false,
         error: "network_error",
-        message: "Unexpected non-JSON response from server.",
+        message:
+          "The server returned an unexpected response. The backend may be starting up or temporarily unavailable — please try again in a moment.",
       };
     }
 
