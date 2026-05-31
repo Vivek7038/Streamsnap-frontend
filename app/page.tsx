@@ -1,281 +1,826 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Zap,
+  Link2,
+  Sparkles,
+  ArrowRight,
+  Clock,
+  Route,
+  SlidersHorizontal,
+  Copy,
+  LayoutGrid,
+  ListOrdered,
+  Share2,
+  Image as ImageIcon,
+  Type,
+  FileText,
+  BookOpen,
+  Scissors,
+  Pin,
+  ArrowLeftRight,
+  Users,
+  HelpCircle,
+  ChevronDown,
+  Frown,
+  XCircle,
+  CheckCircle2,
+  X,
+} from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
-import { URLInput } from "@/components/URLInput";
-import { CustomizePanel } from "@/components/CustomizePanel";
-import { AgentProgress } from "@/components/AgentProgress";
-import { ResultCard } from "@/components/ResultCard";
-import { ChaptersCard } from "@/components/ChaptersCard";
-import { ThumbnailCard } from "@/components/ThumbnailCard";
-import { SocialCard } from "@/components/SocialCard";
-import { runGenerate } from "@/lib/sseClient";
-import { CANONICAL_AGENTS } from "@/lib/agentMeta";
-import type { SummaryOutput, TitleOutput, DescriptionOutput, PinnedCommentOutput, ClipOutput } from "@/types";
+import styles from "./landing.module.css";
 
-export default function Home() {
-  const runStatus = useStreamsnap((s) => s.runStatus);
-  const videoMetadata = useStreamsnap((s) => s.videoMetadata);
-  const transcriptChunks = useStreamsnap((s) => s.transcriptChunks);
-  const preferences = useStreamsnap((s) => s.preferences);
-  const agentStatus = useStreamsnap((s) => s.agentStatus);
-  const agentResults = useStreamsnap((s) => s.agentResults);
-  const agentErrors = useStreamsnap((s) => s.agentErrors);
-  const runError = useStreamsnap((s) => s.runError);
-  const recordAgentComplete = useStreamsnap((s) => s.recordAgentComplete);
-  const recordAgentError = useStreamsnap((s) => s.recordAgentError);
-  const markDone = useStreamsnap((s) => s.markDone);
-  const failRun = useStreamsnap((s) => s.failRun);
-  const runAgain = useStreamsnap((s) => s.runAgain);
+// ─── YouTube URL validation ───────────────────────────────────────────────────
+function isValidYouTubeUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  const { hostname, pathname, searchParams } = parsed;
+  if (hostname === "youtu.be") return pathname.length > 1;
+  if (
+    hostname === "youtube.com" ||
+    hostname === "www.youtube.com" ||
+    hostname === "m.youtube.com"
+  ) {
+    if (searchParams.get("v")) return true;
+    if (pathname.startsWith("/live/") && pathname.length > "/live/".length) return true;
+  }
+  return false;
+}
+
+// ─── FAQ data ─────────────────────────────────────────────────────────────
+const FAQS = [
+  {
+    q: "Does Streamsnap require a YouTube login?",
+    a: "No. Streamsnap works from a public YouTube VOD URL and does not require login or channel connection. Just paste the URL and go.",
+  },
+  {
+    q: "Does it post to my social accounts automatically?",
+    a: "No. Streamsnap prepares the text and opens prefilled share flows where possible. You always stay in control of what gets posted.",
+  },
+  {
+    q: "What if captions are not available on the video?",
+    a: "YouTube sometimes takes 5–15 minutes after a stream ends to generate captions. If captions aren't available yet, Streamsnap will let you know to try again shortly.",
+  },
+  {
+    q: "Does Streamsnap create actual video clips?",
+    a: "Not yet — it suggests clip timestamps and titles so you know exactly what to clip in YouTube Studio, CapCut, or another editor.",
+  },
+  {
+    q: "Is my data saved or stored?",
+    a: "Streamsnap is stateless — no accounts, no database, no saved history. Preferences are stored only in your local browser storage and never leave your device.",
+  },
+  {
+    q: "Does it work on active live streams?",
+    a: "Streamsnap is designed for public VODs or recently ended streams. Processing an active live stream in real-time is not currently supported.",
+  },
+];
+
+export default function LandingPage() {
+  const router = useRouter();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [openFaqs, setOpenFaqs] = useState<Set<number>>(new Set([0]));
+
+  // ── Hero URL input state ──────────────────────────────────────────────────
+  const [heroUrl, setHeroUrl] = useState("");
+  const [heroError, setHeroError] = useState<string | null>(null);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  const setStreamUrl = useStreamsnap((s) => s.setStreamUrl);
   const reset = useStreamsnap((s) => s.reset);
+  const preferences = useStreamsnap((s) => s.preferences);
+  const setPreferences = useStreamsnap((s) => s.setPreferences);
+  const resetPreferences = useStreamsnap((s) => s.resetPreferences);
 
-  // Guard so runGenerate fires exactly once per run cycle.
-  const hasRunRef = useRef(false);
+  function handleHeroSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setHeroError(null);
 
-  // Reset the guard when returning to idle so the next run can fire.
-  useEffect(() => {
-    if (runStatus === "idle") {
-      hasRunRef.current = false;
+    if (!isValidYouTubeUrl(heroUrl)) {
+      setHeroError("Please enter a valid YouTube URL (youtu.be, youtube.com/watch, or youtube.com/live).");
+      return;
     }
-  }, [runStatus]);
 
+    // Reset any previous run, save the URL, then navigate.
+    reset();
+    setStreamUrl(heroUrl.trim());
+
+    // Serialize current preferences into query params so /app can preset state
+    const { tone, audience, enabledFeatures } = preferences;
+    const enabledKeys = (Object.entries(enabledFeatures) as [string, boolean][])
+      .filter(([, v]) => v)
+      .map(([k]) => k)
+      .join(",");
+    const params = new URLSearchParams({ tone, audience });
+    if (enabledKeys) params.set("features", enabledKeys);
+
+    router.push(`/app?${params.toString()}`);
+  }
+
+  const toggleFaq = (i: number) => {
+    setOpenFaqs((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  };
+
+  // Scroll reveal + mouse tracking
   useEffect(() => {
-    if (runStatus !== "generating") return;
-    if (hasRunRef.current) return;
-    if (!videoMetadata) return;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
 
-    hasRunRef.current = true;
-
-    runGenerate(
-      { transcriptChunks, videoMetadata, preferences },
-      {
-        onAgentEvent(evt) {
-          if (evt.status === "complete") {
-            recordAgentComplete(evt.agent, evt.data);
-          } else if (evt.status === "error") {
-            recordAgentError(evt.agent, evt.message);
+    // Intersection Observer for scroll reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(styles.revealed);
           }
-        },
-        onDone() {
-          markDone();
-        },
-        onError(message) {
-          failRun(message);
-        },
-      }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runStatus]);
 
-  // ── Homepage / idle ──────────────────────────────────────────────────────────
+    wrapper.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
 
-  // Pre-generation error: failure before any transcript metadata/chunks existed.
-  // URLInput already surfaces runError.message via displayError in this branch.
-  const isPreGenerationError =
-    runStatus === "error" && !videoMetadata && transcriptChunks.length === 0;
+    // Mouse-tracking radial glow for feature cards
+    const cards = wrapper.querySelectorAll("[data-mouse-track]");
+    const handlers = new Map<Element, EventListener>();
 
-  if (runStatus === "idle" || isPreGenerationError) {
-    return (
-      <main className="flex flex-1 flex-col items-center justify-center min-h-screen">
-        <div className="w-full max-w-[720px] mx-auto px-6 py-16 text-center">
-          <h1 className="text-4xl font-bold tracking-tight">
-            Paste your stream URL.{" "}
-            <span className="text-muted-foreground">Get everything to publish.</span>
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground">
-            Chapters, description, titles, thumbnail moment, pinned comment, clips &amp; social —
-            in ~30s.
-          </p>
+    cards.forEach((card) => {
+      const handler = (e: Event) => {
+        const me = e as MouseEvent;
+        const el = card as HTMLElement;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mouse-x", ((me.clientX - rect.left) / rect.width) * 100 + "%");
+        el.style.setProperty("--mouse-y", ((me.clientY - rect.top) / rect.height) * 100 + "%");
+      };
+      handlers.set(card, handler);
+      card.addEventListener("mousemove", handler);
+    });
 
-          <div className="mt-8">
-            <URLInput />
-            <CustomizePanel />
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                ⏱ Timestamped chapters &amp; SEO description, ready to paste.
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                🖼 Best thumbnail moment + clip suggestions, no scrubbing.
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                🚀 One-click social posts for X, LinkedIn &amp; YouTube.
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  // ── Results layout (fetching_transcript | generating | done | error) ─────────
-
-  const { enabledFeatures } = preferences;
-
-  function renderCard(key: string) {
-    const meta = CANONICAL_AGENTS.find((a) => a.key === key);
-    if (!meta) return null;
-    if (!enabledFeatures[meta.prefKey]) return null;
-
-    const status = agentStatus[meta.key as keyof typeof agentStatus];
-    const err = agentErrors[meta.key as keyof typeof agentErrors] ?? null;
-
-    if (status === "error") {
-      // Render an error card
-      switch (key) {
-        case "chapters":
-          return <ChaptersCard key={key} data={{ chapters: [] }} error={err} />;
-        case "thumbnail":
-          return <ThumbnailCard key={key} data={{ timestamp: "", reason: "", text_options: [] }} error={err} />;
-        case "social":
-          return <SocialCard key={key} data={{ twitter: "", linkedin: "", youtube_community: "" }} error={err} />;
-        default:
-          return (
-            <ResultCard key={key} title={meta.label} error={err} full={meta.full}>
-              {null}
-            </ResultCard>
-          );
-      }
-    }
-
-    if (status !== "complete") return null;
-
-    const data = agentResults[meta.key as keyof typeof agentResults];
-    if (!data) return null;
-
-    switch (key) {
-      case "summary": {
-        const d = data as SummaryOutput;
-        return (
-          <ResultCard key={key} title="Stream Summary" full copyText={d.summary}>
-            <p className="whitespace-pre-wrap">{d.summary}</p>
-          </ResultCard>
-        );
-      }
-      case "titles": {
-        const d = data as TitleOutput;
-        const joined = d.titles.join("\n");
-        return (
-          <ResultCard key={key} title="Title Suggestions" copyText={joined}>
-            <ol className="space-y-1 list-decimal list-inside">
-              {d.titles.map((t, i) => (
-                <li key={i}>{t}</li>
-              ))}
-            </ol>
-          </ResultCard>
-        );
-      }
-      case "chapters":
-        return <ChaptersCard key={key} data={data as import("@/types").ChapterOutput} />;
-      case "description": {
-        const d = data as DescriptionOutput;
-        return (
-          <ResultCard key={key} title="SEO Description" full copyText={d.description}>
-            <p className="whitespace-pre-wrap">{d.description}</p>
-          </ResultCard>
-        );
-      }
-      case "pinned_comment": {
-        const d = data as PinnedCommentOutput;
-        return (
-          <ResultCard key={key} title="Pinned Comment" copyText={d.comment}>
-            <p className="whitespace-pre-wrap">{d.comment}</p>
-          </ResultCard>
-        );
-      }
-      case "thumbnail":
-        return <ThumbnailCard key={key} data={data as import("@/types").ThumbnailOutput} />;
-      case "clips": {
-        const d = data as ClipOutput;
-        const copyText = d.clips
-          .map((c) => `${c.start}–${c.end} · ${c.title} · ${c.reason}`)
-          .join("\n");
-        return (
-          <ResultCard key={key} title="Clip Suggestions" full copyText={copyText}>
-            <ul className="space-y-2">
-              {d.clips.map((c, i) => (
-                <li key={i} className="border-b border-border/40 pb-2 last:border-0 last:pb-0">
-                  <span className="font-mono text-xs text-foreground">
-                    {c.start}–{c.end}
-                  </span>
-                  <span className="mx-2 text-border">·</span>
-                  <span className="font-medium text-foreground">{c.title}</span>
-                  <p className="mt-0.5 text-xs">{c.reason}</p>
-                </li>
-              ))}
-            </ul>
-          </ResultCard>
-        );
-      }
-      case "social":
-        return <SocialCard key={key} data={data as import("@/types").SocialOutput} />;
-      default:
-        return null;
-    }
-  }
+    return () => {
+      observer.disconnect();
+      handlers.forEach((handler, card) => card.removeEventListener("mousemove", handler));
+    };
+  }, []);
 
   return (
-    <main className="min-h-screen px-6 py-8 max-w-5xl mx-auto">
-      {/* Top bar */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="text-sm text-muted-foreground">
-          {videoMetadata && (
-            <span>
-              {[videoMetadata.title, videoMetadata.duration, videoMetadata.channel]
-                .filter(Boolean)
-                .join(" · ")}
+    <div className={styles.wrapper} ref={wrapperRef}>
+      {/* Noise overlay */}
+      <div className={styles.noiseOverlay} aria-hidden="true" />
+
+      {/* ── NAVBAR ───────────────────────────────────────────────────────── */}
+      <nav className={styles.navbar}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 32px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Zap size={14} color="white" />
+            </div>
+            <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--lp-text)" }}>Streamsnap</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+            <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>Features</a>
+            <a href="#how-it-works" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>How it works</a>
+            <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>FAQ</a>
+            <Link href="/app" className={styles.ctaPrimary} style={{ padding: "9px 18px", fontSize: 13, borderRadius: 8 }}>
+              Try free <ArrowRight size={13} />
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* ── HERO ─────────────────────────────────────────────────────────── */}
+      <section
+        className={styles.gridBg}
+        style={{ position: "relative", overflow: "hidden", padding: "100px 32px 120px", textAlign: "center" }}
+      >
+        <div className={styles.heroOrb} aria-hidden="true" />
+        <div className={styles.heroOrb2} aria-hidden="true" />
+
+        {/* Ambient video bg */}
+        <video
+          src="https://videos.pexels.com/video-files/36702175/15557113_640_360_30fps.mp4"
+          poster="https://images.pexels.com/videos/36702175/pexels-photo-36702175.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=630&w=1200"
+          autoPlay muted loop playsInline preload="metadata"
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.045, filter: "blur(2px) saturate(2)", pointerEvents: "none", zIndex: 0 }}
+          aria-hidden="true"
+        />
+
+        <div className={styles.heroContent} style={{ position: "relative", zIndex: 2, maxWidth: 860, margin: "0 auto" }}>
+          {/* Badge */}
+          <div>
+            <span className={styles.badge}>
+              <Sparkles size={11} />
+              Zero login · No setup · Works from one URL
             </span>
-          )}
-        </div>
-        <div className="flex gap-2" data-element-id="actions">
-          {(runStatus === "done" || runStatus === "error") && (
-            <button
-              type="button"
-              data-element-id="run-again"
-              onClick={() => {
-                hasRunRef.current = false;
-                runAgain();
-              }}
-              className="inline-flex items-center rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-            >
-              Run again
-            </button>
-          )}
-          {(runStatus === "done" || runStatus === "error") && (
-            <button
-              type="button"
-              data-element-id="new-url"
-              onClick={reset}
-              className="inline-flex items-center rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-            >
-              New URL
-            </button>
-          )}
-        </div>
-      </div>
+          </div>
 
-      {/* Whole-run error banner */}
-      {runStatus === "error" && runError && (
-        <div className="mb-6 rounded-xl border border-destructive/40 bg-[#0f0f0f] p-4 text-sm text-destructive">
-          ⚠️ Run failed: {runError.message}
+          {/* Headline */}
+          <h1 style={{ fontSize: "clamp(44px,6vw,80px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.05, color: "var(--lp-text)", marginBottom: 24, marginTop: 24 }}>
+            Turn your stream into a<br />
+            <span className={styles.gradientText}>publish-ready content pack.</span>
+          </h1>
+
+          {/* Subheadline */}
+          <p style={{ fontSize: "clamp(16px,1.5vw,19px)", color: "var(--lp-muted2)", maxWidth: 580, margin: "0 auto 44px", lineHeight: 1.65, fontWeight: 400 }}>
+            Paste a YouTube VOD URL and get chapters, titles, descriptions, pinned comments,
+            thumbnail moments, clip ideas, and social posts — in ~30 seconds.
+          </p>
+
+          {/* URL input + customize wrap */}
+          <div className={styles.heroFormArea}>
+            <form onSubmit={handleHeroSubmit} style={{ marginBottom: 0, width: "100%", maxWidth: 540 }}>
+              <div className={styles.heroInputWrap} style={{ marginBottom: 0 }}>
+                <Link2 size={16} color="var(--lp-muted)" style={{ marginRight: 10, flexShrink: 0 }} />
+                <input
+                  className={styles.heroInput}
+                  type="text"
+                  value={heroUrl}
+                  onChange={(e) => { setHeroUrl(e.target.value); setHeroError(null); }}
+                  placeholder="Paste your YouTube stream URL…"
+                  autoComplete="off"
+                />
+                <button type="submit" className={styles.heroInputBtn}>
+                  Generate pack →
+                </button>
+              </div>
+              {heroError && (
+                <p style={{ fontSize: 12, color: "#f87171", marginTop: 8, textAlign: "center" }}>
+                  {heroError}
+                </p>
+              )}
+            </form>
+
+            <p style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 10, alignSelf: "flex-start", maxWidth: 540, width: "100%" }}>
+              youtube.com/watch?v=… · youtu.be/… · youtube.com/live/…
+            </p>
+
+            {/* Customize Output accordion */}
+            <div className={styles.customizeWrap}>
+              <button
+                type="button"
+                className={styles.customizeToggle}
+                onClick={() => setCustomizeOpen((o) => !o)}
+                aria-expanded={customizeOpen}
+              >
+                <SlidersHorizontal size={12} />
+                Customize Output
+                <ChevronDown
+                  size={12}
+                  className={`${styles.customizeChevron} ${customizeOpen ? styles.customizeChevronOpen : ""}`}
+                />
+              </button>
+
+              {customizeOpen && (
+                <div className={styles.customizePanelBody}>
+                  {/* Tone */}
+                  <div>
+                    <p className={styles.cpLabel}>Tone</p>
+                    <div className={styles.cpPillGroup}>
+                      {(["professional", "casual", "hype", "educational"] as const).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={`${styles.cpPill} ${preferences.tone === t ? styles.cpPillActive : ""}`}
+                          onClick={() => setPreferences({ tone: t })}
+                        >
+                          {t.charAt(0).toUpperCase() + t.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Audience */}
+                  <div>
+                    <p className={styles.cpLabel}>Audience</p>
+                    <div className={styles.cpPillGroup}>
+                      {(["developers", "gamers", "creators", "business", "general"] as const).map((a) => (
+                        <button
+                          key={a}
+                          type="button"
+                          className={`${styles.cpPill} ${preferences.audience === a ? styles.cpPillActive : ""}`}
+                          onClick={() => setPreferences({ audience: a })}
+                        >
+                          {a.charAt(0).toUpperCase() + a.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Outputs */}
+                  <div>
+                    <p className={styles.cpLabel}>Outputs</p>
+                    <div className={styles.cpFeatureGrid}>
+                      {([
+                        { key: "summary", label: "Summary" },
+                        { key: "titles", label: "Titles" },
+                        { key: "chapters", label: "Chapters" },
+                        { key: "description", label: "Description" },
+                        { key: "pinnedComment", label: "Pinned Comment" },
+                        { key: "thumbnail", label: "Thumbnail" },
+                        { key: "clips", label: "Clips" },
+                        { key: "social", label: "Social" },
+                      ] as { key: keyof typeof preferences.enabledFeatures; label: string }[]).map(({ key, label }) => (
+                        <label key={key} className={styles.cpFeatureLabel}>
+                          <input
+                            type="checkbox"
+                            className={styles.cpCheckbox}
+                            checked={preferences.enabledFeatures[key]}
+                            onChange={(e) =>
+                              setPreferences({
+                                enabledFeatures: {
+                                  ...preferences.enabledFeatures,
+                                  [key]: e.target.checked,
+                                },
+                              })
+                            }
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button type="button" className={styles.cpResetBtn} onClick={resetPreferences}>
+                    Reset to defaults
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Stats strip */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 32, marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--lp-border)", flexWrap: "wrap" }}>
+            {[
+              { val: "~30s", label: "Generation time" },
+              { val: "8", label: "Output cards" },
+              { val: "45min", label: "Saved per stream" },
+              { val: "0", label: "Logins required" },
+            ].map((stat, i) => (
+              <div key={stat.label} style={{ display: "contents" }}>
+                {i > 0 && <div style={{ width: 1, height: 36, background: "var(--lp-border)", flexShrink: 0 }} />}
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: "var(--lp-text)", letterSpacing: "-0.04em" }}>{stat.val}</div>
+                  <div style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 2 }}>{stat.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      </section>
 
-      {/* Progress panel */}
-      <div className="mb-6">
-        <AgentProgress />
-      </div>
+      {/* ── PROBLEM SECTION ─────────────────────────────────────────────── */}
+      <section style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+        <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
+          <div className={styles.sectionLabel}>
+            <Clock size={12} />
+            The Problem
+          </div>
+          <h2 style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1, marginBottom: 16 }}>
+            Your stream is over.<br />The admin work is not.
+          </h2>
+          <p style={{ color: "var(--lp-muted2)", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            Every stream leaves a pile of post-production tasks. Most creators skip them or delay publishing.
+          </p>
+        </div>
 
-      {/* Cards grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {CANONICAL_AGENTS.map((agent) => renderCard(agent.key))}
-      </div>
-    </main>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
+          {/* Timeline */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 36 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32 }}>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)" }}>Manual workflow</h3>
+              <div style={{ background: "rgba(255,80,80,0.1)", border: "1px solid rgba(255,80,80,0.2)", borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 600, color: "#f87171" }}>45–60 min</div>
+            </div>
+            {[
+              { task: "Writing chapters", w: 160, time: "20–30 min" },
+              { task: "SEO description", w: 150, time: "20–30 min" },
+              { task: "Thumbnail moment", w: 100, time: "10–15 min" },
+              { task: "Finding clips", w: 110, time: "10–20 min" },
+              { task: "Social posts", w: 70, time: "10 min" },
+              { task: "Pinned comment", w: 50, time: "5 min" },
+            ].map((row, i, arr) => (
+              <div key={row.task} className={styles.timelineTask} style={i === arr.length - 1 ? { borderBottom: "none" } : {}}>
+                <div style={{ width: 140, fontSize: 13, color: "var(--lp-muted2)", flexShrink: 0 }}>{row.task}</div>
+                <div className={styles.timelineBar} style={{ width: row.w }} />
+                <div style={{ fontSize: 12, color: "#f87171", marginLeft: "auto" }}>{row.time}</div>
+              </div>
+            ))}
+            <div style={{ marginTop: 28, padding: 16, background: "rgba(255,80,80,0.05)", border: "1px solid rgba(255,80,80,0.1)", borderRadius: 10, display: "flex", alignItems: "center", gap: 12 }}>
+              <Frown size={22} color="#f87171" style={{ flexShrink: 0 }} />
+              <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.5 }}>
+                Most creators either delay publishing, skip important details, or burn out from repeating this every single stream.
+              </p>
+            </div>
+          </div>
+
+          {/* Right column */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div data-reveal className={styles.reveal} style={{ borderRadius: 16, overflow: "hidden", height: 220, position: "relative", border: "1px solid var(--lp-border)" }}>
+              <img
+                src="https://images.pexels.com/photos/1188751/pexels-photo-1188751.jpeg?auto=compress&cs=tinysrgb&w=800&q=80&fit=crop"
+                alt="Video editing timeline by Alex Fu on Pexels"
+                decoding="async"
+                loading="lazy"
+                style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.65, filter: "saturate(0.5)" }}
+              />
+              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 30%, #080808 100%)" }} />
+              <div style={{ position: "absolute", bottom: 20, left: 20 }}>
+                <div style={{ fontSize: 28, fontWeight: 800, color: "#f87171", letterSpacing: "-0.04em" }}>45+ min</div>
+                <div style={{ fontSize: 12, color: "var(--lp-muted2)" }}>of manual work per stream</div>
+              </div>
+            </div>
+
+            <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 24 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, color: "var(--lp-text)", marginBottom: 16 }}>Sound familiar?</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {[
+                  "Skipping chapters because it takes too long",
+                  "Publishing replays days later with weak descriptions",
+                  "Never finding time to clip or post to social",
+                  "Losing momentum right after your best streams",
+                ].map((text) => (
+                  <div key={text} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                    <X size={14} color="#f87171" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <span style={{ fontSize: 13, color: "var(--lp-muted2)" }}>{text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div data-reveal className={styles.reveal} style={{ background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.2)", borderRadius: 14, padding: 20, display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <Zap size={20} color="white" />
+              </div>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--lp-text)", marginBottom: 4 }}>Streamsnap does it in ~30 seconds.</div>
+                <div style={{ fontSize: 13, color: "var(--lp-muted2)" }}>One URL. Paste. Copy. Done.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ────────────────────────────────────────────────── */}
+      <section id="how-it-works" style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 64 }}>
+            <div className={styles.sectionLabel}>
+              <Route size={12} />
+              How it works
+            </div>
+            <h2 style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1, marginBottom: 16 }}>
+              From stream to content pack<br /><span className={styles.gradientText}>in three steps.</span>
+            </h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, position: "relative" }}>
+            {/* Connecting lines — z-index 0 so cards render above them */}
+            <div style={{ position: "absolute", top: 52, left: "calc(33.33% - 16px)", width: "calc(33.33% + 32px)", height: 1, background: "linear-gradient(90deg,rgba(139,92,246,0.45),rgba(99,102,241,0.45))", pointerEvents: "none", zIndex: 0 }} />
+            <div style={{ position: "absolute", top: 52, left: "calc(66.66% - 16px)", width: "calc(33.33% + 16px)", height: 1, background: "linear-gradient(90deg,rgba(99,102,241,0.45),rgba(99,102,241,0.08))", pointerEvents: "none", zIndex: 0 }} />
+
+            {/* Step 1 */}
+            <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 32, background: "#0d0d12", zIndex: 1 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24, position: "relative", zIndex: 2 }}>
+                <Link2 size={18} color="white" />
+              </div>
+              <span className={styles.pill} style={{ marginBottom: 12 }}>Step 01</span>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)", marginBottom: 10, letterSpacing: "-0.02em", marginTop: 12 }}>Paste your URL</h3>
+              <p style={{ fontSize: 14, color: "var(--lp-muted2)", lineHeight: 1.65 }}>Drop in any public YouTube VOD or recently ended live stream URL. No login, no channel connection required.</p>
+              <div style={{ marginTop: 20, background: "rgba(255,255,255,0.03)", border: "1px solid var(--lp-border)", borderRadius: 8, padding: "10px 14px", fontSize: 12, fontFamily: "monospace", color: "var(--lp-muted)", wordBreak: "break-all" }}>
+                youtube.com/watch?v=<span style={{ color: "var(--lp-violet)" }}>dQw4w9WgXcQ</span>
+              </div>
+            </div>
+
+            {/* Step 2 */}
+            <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 32, background: "#0d0d12", zIndex: 1 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: "linear-gradient(135deg,#6366F1,#818CF8)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24, position: "relative", zIndex: 2 }}>
+                <SlidersHorizontal size={18} color="white" />
+              </div>
+              <span className={styles.pill} style={{ marginBottom: 12 }}>Step 02</span>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)", marginBottom: 10, letterSpacing: "-0.02em", marginTop: 12 }}>Customize (optional)</h3>
+              <p style={{ fontSize: 14, color: "var(--lp-muted2)", lineHeight: 1.65 }}>Choose your tone (casual, professional, hype) and audience. Or skip it — fastest path is one click.</p>
+              <div style={{ marginTop: 20, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["Professional", "Casual ✓", "Hype", "Educational"].map((t) => (
+                  <span key={t} className={styles.pill} style={t === "Casual ✓" ? { background: "rgba(139,92,246,0.2)", borderColor: "rgba(139,92,246,0.4)", color: "#C4B5FD" } : {}}>{t}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 3 */}
+            <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 32, background: "#0d0d12", zIndex: 1 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: "linear-gradient(135deg,#818CF8,#6EE7B7)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24, position: "relative", zIndex: 2 }}>
+                <Copy size={18} color="white" />
+              </div>
+              <span className={styles.pill} style={{ marginBottom: 12 }}>Step 03</span>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)", marginBottom: 10, letterSpacing: "-0.02em", marginTop: 12 }}>Copy your content pack</h3>
+              <p style={{ fontSize: 14, color: "var(--lp-muted2)", lineHeight: 1.65 }}>Eight result cards generate in parallel. Copy each directly into YouTube Studio or your social platforms.</p>
+              <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ADE80", boxShadow: "0 0 6px rgba(74,222,128,0.6)" }} />
+                <span style={{ fontSize: 12, color: "#4ADE80", fontWeight: 500 }}>Content pack ready in ~30s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FEATURE BENTO GRID ──────────────────────────────────────────── */}
+      <section id="features" style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+        <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 64 }}>
+          <div className={styles.sectionLabel}>
+            <LayoutGrid size={12} />
+            What you get
+          </div>
+          <h2 style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1, marginBottom: 16 }}>
+            Everything to publish.<br /><span className={styles.gradientText}>Nothing to write manually.</span>
+          </h2>
+          <p style={{ color: "var(--lp-muted2)", fontSize: 16, maxWidth: 460, margin: "0 auto" }}>
+            Eight output cards generated from your transcript — all copy-ready, all formatted.
+          </p>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16 }}>
+          {/* Chapters — spans 2 cols */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ gridColumn: "span 2", padding: 36, background: "linear-gradient(135deg,rgba(139,92,246,0.06) 0%,rgba(8,8,8,0) 60%)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(139,92,246,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <ListOrdered size={17} color="var(--lp-violet)" />
+                  </div>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--lp-text)" }}>Timestamped Chapters</h3>
+                </div>
+                <p style={{ fontSize: 13, color: "var(--lp-muted2)", maxWidth: 300, lineHeight: 1.6 }}>YouTube-ready chapter list. Paste straight into your description and make your VOD easy to navigate.</p>
+              </div>
+              <div style={{ background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.15)", borderRadius: 12, padding: "16px 20px", fontFamily: "monospace", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 2, minWidth: 200, flexShrink: 0 }}>
+                <span style={{ color: "var(--lp-violet)" }}>00:00</span> Intro<br />
+                <span style={{ color: "var(--lp-violet)" }}>04:32</span> Building the feature<br />
+                <span style={{ color: "var(--lp-violet)" }}>28:44</span> First major bug<br />
+                <span style={{ color: "var(--lp-violet)" }}>51:10</span> Final demo
+              </div>
+            </div>
+          </div>
+
+          {/* Social Posts */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <Share2 size={17} color="#818CF8" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Social Posts</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 16 }}>Platform-specific copy for X, LinkedIn, and YouTube Community. One-click prefill.</p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {["𝕏 / Twitter", "LinkedIn", "YouTube"].map((p) => (
+                <div key={p} style={{ padding: "6px 12px", background: "rgba(255,255,255,0.04)", border: "1px solid var(--lp-border)", borderRadius: 6, fontSize: 11, color: "var(--lp-muted2)" }}>{p}</div>
+              ))}
+            </div>
+          </div>
+
+          {/* Thumbnail Moment */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(251,191,36,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <ImageIcon size={17} color="#FBB024" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Thumbnail Moment</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 16 }}>Best timestamp + 3 text overlay ideas. No scrubbing required.</p>
+            <div style={{ background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.12)", borderRadius: 8, padding: "10px 12px" }}>
+              <div style={{ fontSize: 11, color: "var(--lp-muted)", marginBottom: 4 }}>Best moment</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#FBB024", fontFamily: "monospace" }}>1:04:22</div>
+            </div>
+          </div>
+
+          {/* Titles */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(74,222,128,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <Type size={17} color="#4ADE80" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Title Suggestions</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>Multiple YouTube-optimized title ideas. Curiosity-driven, under 60 chars.</p>
+          </div>
+
+          {/* SEO Description — spans 2 cols */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ gridColumn: "span 2", padding: 36, background: "linear-gradient(135deg,rgba(99,102,241,0.05) 0%,rgba(8,8,8,0) 60%)" }}>
+            <div style={{ display: "flex", gap: 28, alignItems: "flex-start" }}>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <FileText size={17} color="#818CF8" />
+                  </div>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--lp-text)" }}>SEO Description</h3>
+                </div>
+                <p style={{ fontSize: 13, color: "var(--lp-muted2)", maxWidth: 280, lineHeight: 1.65 }}>Complete YouTube description with hook, summary, chapters, links placeholder, hashtags — ready to paste.</p>
+              </div>
+              <div style={{ flex: 1, background: "rgba(255,255,255,0.02)", border: "1px solid var(--lp-border)", borderRadius: 10, padding: "14px 16px", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 1.9 }}>
+                <span style={{ color: "var(--lp-text)" }}>🔥 We built a complete SaaS in one live stream...</span><br />
+                ⏱ Chapters: 00:00 Intro · 04:32 Setup...<br />
+                🔗 Links: github.com/…<br />
+                <span style={{ color: "var(--lp-violet)" }}>#buildinpublic #saas #coding</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Stream Summary */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(110,231,183,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <BookOpen size={17} color="#6EE7B7" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Stream Summary</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>3–4 sentence overview of what happened. Reuse in newsletters, community posts, or archives.</p>
+          </div>
+
+          {/* Clip Suggestions */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(248,113,113,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <Scissors size={17} color="#F87171" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Clip Suggestions</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>Best moments for Shorts, TikTok, Reels. Start + end timestamps with title ideas.</p>
+            <div style={{ fontFamily: "monospace", fontSize: 11, color: "var(--lp-muted)", background: "rgba(255,255,255,0.02)", border: "1px solid var(--lp-border)", borderRadius: 6, padding: "8px 10px" }}>
+              <span style={{ color: "#F87171" }}>14:23–17:45</span> · "Why devs get this wrong"
+            </div>
+          </div>
+
+          {/* Pinned Comment */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(196,181,253,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <Pin size={17} color="#C4B5FD" />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Pinned Comment</h3>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>Ready-to-post pinned comment with chapters, links, and engagement prompt. The one most streamers skip.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── BEFORE / AFTER ──────────────────────────────────────────────── */}
+      <section style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+          <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
+            <div className={styles.sectionLabel}>
+              <ArrowLeftRight size={12} />
+              Before vs. After
+            </div>
+            <h2 style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1 }}>
+              Same stream. <span className={styles.gradientText}>Different workflow.</span>
+            </h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "stretch" }}>
+            {/* Before */}
+            <div data-reveal className={`${styles.beforeCard} ${styles.reveal}`}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(255,80,80,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Clock size={16} color="#F87171" />
+                </div>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "#F87171" }}>Without Streamsnap</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {["Scrub through 2-hour VOD for thumbnail", "Write chapters from memory", "Guess which moments would make good clips", "Rewrite the same promo copy for every platform", "Publish the replay 2 days late, burned out"].map((t) => (
+                  <div key={t} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                    <XCircle size={14} color="rgba(255,80,80,0.5)" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <span style={{ fontSize: 14, color: "var(--lp-muted2)" }}>{t}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 28, padding: "14px 16px", borderRadius: 10, background: "rgba(255,80,80,0.05)", border: "1px solid rgba(255,80,80,0.1)" }}>
+                <div style={{ fontSize: 20, fontWeight: 800, color: "#F87171", letterSpacing: "-0.03em" }}>45–60 minutes</div>
+                <div style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 2 }}>every single stream</div>
+              </div>
+            </div>
+
+            {/* After */}
+            <div data-reveal className={`${styles.afterCard} ${styles.reveal}`}>
+              <div style={{ position: "absolute", top: -40, right: -40, width: 200, height: 200, background: "radial-gradient(circle,rgba(139,92,246,0.12),transparent 70%)", pointerEvents: "none" }} aria-hidden="true" />
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(139,92,246,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Zap size={16} color="var(--lp-violet)" />
+                </div>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "#C4B5FD" }}>With Streamsnap</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {["Paste the YouTube URL", "AI generates 8 cards in ~30 seconds", "Copy chapters straight into YouTube Studio", "Open X/LinkedIn with post pre-filled", "Publish a polished replay in minutes"].map((t) => (
+                  <div key={t} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                    <CheckCircle2 size={14} color="#4ADE80" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <span style={{ fontSize: 14, color: "var(--lp-muted2)" }}>{t}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 28, padding: "14px 16px", borderRadius: 10, background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.2)" }}>
+                <div style={{ fontSize: 20, fontWeight: 800, color: "var(--lp-violet)", letterSpacing: "-0.03em" }}>~30 seconds</div>
+                <div style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 2 }}>save 45+ minutes every stream</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── USE CASES ───────────────────────────────────────────────────── */}
+      <section style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+        <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
+          <div className={styles.sectionLabel}>
+            <Users size={12} />
+            Use Cases
+          </div>
+          <h2 style={{ fontSize: "clamp(32px,4vw,48px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1, marginBottom: 16 }}>
+            Built for every kind<br /><span className={styles.gradientText}>of live creator.</span>
+          </h2>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 14 }}>
+          {[
+            { emoji: "💻", title: "Live Coders", desc: "Turn build streams into searchable replays, clip the best hacking moments." },
+            { emoji: "🎮", title: "Gamers", desc: "Find hype moments, craft community posts, package epic gameplay." },
+            { emoji: "📚", title: "Educators", desc: "Create chapters and descriptions for long lessons without rewatching." },
+            { emoji: "🎙", title: "Podcasters", desc: "Turn episodes into summaries and promotional posts instantly." },
+            { emoji: "💼", title: "Business Creators", desc: "Turn webinars into LinkedIn-ready recaps and replayable archives." },
+          ].map((c, i) => (
+            <div key={c.title} data-reveal className={`${styles.usecaseCard} ${styles.reveal}`} style={{ transitionDelay: `${i * 0.07}s` }}>
+              <div style={{ fontSize: 24, marginBottom: 12 }}>{c.emoji}</div>
+              <h4 style={{ fontSize: 14, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>{c.title}</h4>
+              <p style={{ fontSize: 12, color: "var(--lp-muted2)", lineHeight: 1.6 }}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── FAQ ─────────────────────────────────────────────────────────── */}
+      <section id="faq" style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+        <div style={{ maxWidth: 680, margin: "0 auto" }}>
+          <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 56 }}>
+            <div className={styles.sectionLabel}>
+              <HelpCircle size={12} />
+              FAQ
+            </div>
+            <h2 style={{ fontSize: "clamp(28px,4vw,44px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1 }}>
+              Common questions.
+            </h2>
+          </div>
+
+          {FAQS.map((faq, i) => (
+            <div key={i} className={`${styles.faqItem} ${openFaqs.has(i) ? styles.faqOpen : ""}`}>
+              <button className={styles.faqBtn} onClick={() => toggleFaq(i)} aria-expanded={openFaqs.has(i)}>
+                {faq.q}
+                <ChevronDown size={16} className={styles.faqIcon} />
+              </button>
+              <div className={styles.faqContent}>{faq.a}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── FINAL CTA ───────────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 32px", position: "relative", overflow: "hidden", textAlign: "center" }}>
+        <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 700, height: 500, background: "radial-gradient(ellipse at center,rgba(139,92,246,0.2) 0%,rgba(99,102,241,0.1) 35%,transparent 70%)", filter: "blur(60px)", pointerEvents: "none" }} aria-hidden="true" />
+        <div data-reveal className={styles.reveal} style={{ position: "relative", zIndex: 2, maxWidth: 620, margin: "0 auto" }}>
+          <span className={styles.badge} style={{ marginBottom: 24, display: "inline-flex" }}>
+            <Zap size={11} />
+            Free to try · No login
+          </span>
+          <h2 style={{ fontSize: "clamp(36px,5vw,64px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.05, marginBottom: 20, marginTop: 24 }}>
+            That just saved you<br /><span className={styles.gradientText}>45 minutes.</span>
+          </h2>
+          <p style={{ fontSize: 17, color: "var(--lp-muted2)", marginBottom: 40, lineHeight: 1.65 }}>
+            One URL. One click. Your complete post-stream content pack — ready to copy.
+          </p>
+          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link href="/app" className={styles.ctaPrimary} style={{ fontSize: 16, padding: "16px 32px" }}>
+              Generate my content pack <ArrowRight size={15} />
+            </Link>
+            <a href="#how-it-works" className={styles.ctaGhost} style={{ fontSize: 16, padding: "16px 32px" }}>
+              See how it works
+            </a>
+          </div>
+          <p style={{ marginTop: 20, fontSize: 12, color: "var(--lp-muted)" }}>
+            Works with youtube.com/watch, youtu.be, and youtube.com/live URLs
+          </p>
+        </div>
+      </section>
+
+      {/* ── FOOTER ──────────────────────────────────────────────────────── */}
+      <footer style={{ borderTop: "1px solid var(--lp-border)", padding: "40px 32px" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ width: 24, height: 24, borderRadius: 6, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Zap size={12} color="white" />
+            </div>
+            <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--lp-text)" }}>Streamsnap</span>
+            <span style={{ fontSize: 12, color: "var(--lp-muted)", marginLeft: 8 }}>Turn streams into content packs.</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>Features</a>
+            <a href="#how-it-works" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>How it works</a>
+            <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>FAQ</a>
+            <span style={{ fontSize: 12, color: "var(--lp-muted)" }}>© 2025 Streamsnap</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

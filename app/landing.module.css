@@ -1,0 +1,560 @@
+/* ─── Design tokens scoped to the landing page ─────────────────────────── */
+.wrapper {
+  --lp-bg: #080808;
+  --lp-card: rgba(255, 255, 255, 0.03);
+  --lp-border: rgba(255, 255, 255, 0.08);
+  --lp-text: #fafafa;
+  --lp-muted: #71717a;
+  --lp-muted2: #a1a1aa;
+  --lp-violet: #8b5cf6;
+  --lp-indigo: #6366f1;
+
+  background: var(--lp-bg);
+  color: var(--lp-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+  font-family: var(--font-geist-sans), Inter, sans-serif;
+}
+
+/* ─── Noise overlay ─────────────────────────────────────────────────────── */
+.noiseOverlay {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.018;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ─── Navbar ────────────────────────────────────────────────────────────── */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(8, 8, 8, 0.8);
+  border-bottom: 1px solid var(--lp-border);
+}
+
+/* ─── Hero glows ────────────────────────────────────────────────────────── */
+.heroOrb {
+  position: absolute;
+  bottom: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.35) 0%, rgba(99, 102, 241, 0.2) 35%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.heroOrb2 {
+  position: absolute;
+  top: 20%;
+  right: 10%;
+  width: 400px;
+  height: 300px;
+  background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+/* ─── Grid background ───────────────────────────────────────────────────── */
+.gridBg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ─── Spinner keyframe ──────────────────────────────────────────────────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Hero entrance animations ──────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.heroContent > * {
+  animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+.heroContent > *:nth-child(1) { animation-delay: 0.05s; }
+.heroContent > *:nth-child(2) { animation-delay: 0.18s; }
+.heroContent > *:nth-child(3) { animation-delay: 0.31s; }
+.heroContent > *:nth-child(4) { animation-delay: 0.44s; }
+.heroContent > *:nth-child(5) { animation-delay: 0.60s; }
+
+/* ─── Scroll reveal ─────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Typography ────────────────────────────────────────────────────────── */
+.gradientText {
+  background: linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #6ee7f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sectionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-violet);
+  margin-bottom: 16px;
+}
+
+/* ─── Badge / Pill ──────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  font-size: 12px;
+  font-weight: 500;
+  color: #c4b5fd;
+  letter-spacing: 0.03em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  font-size: 11px;
+  font-weight: 500;
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.15);
+}
+
+/* ─── CTA Buttons ───────────────────────────────────────────────────────── */
+.ctaPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.4), 0 0 0 1px rgba(139, 92, 246, 0.3);
+  letter-spacing: -0.01em;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.ctaPrimary:hover {
+  background: linear-gradient(135deg, #9d6fff, #7577f7);
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.4);
+}
+
+.ctaGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lp-muted2);
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--lp-border);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.ctaGhost:hover {
+  border-color: rgba(139, 92, 246, 0.3);
+  color: var(--lp-text);
+}
+
+/* ─── Hero URL input ────────────────────────────────────────────────────── */
+.heroInputWrap {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 6px 6px 6px 18px;
+  max-width: 540px;
+  width: 100%;
+  margin: 0 auto;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.heroInputWrap:focus-within,
+.heroInputWrap:hover {
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+.heroInput {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--lp-text);
+  font-size: 14px;
+  font-family: inherit;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.heroInput::placeholder {
+  color: var(--lp-muted);
+}
+
+.heroInputBtn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 0.2s;
+}
+
+.heroInputBtn:hover {
+  opacity: 0.88;
+}
+
+/* ─── Feature card with mouse-tracking glow ─────────────────────────────── */
+.featureCard {
+  background: var(--lp-card);
+  border: 1px solid var(--lp-border);
+  border-radius: 16px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: border-color 0.2s;
+}
+
+.featureCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(139, 92, 246, 0.07),
+    transparent 40%
+  );
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.featureCard:hover::before {
+  opacity: 1;
+}
+
+.featureCard:hover {
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.featureCard > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Timeline (problem section) ────────────────────────────────────────── */
+.timelineTask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  color: var(--lp-muted2);
+}
+
+.timelineBar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 80, 80, 0.25);
+  flex-shrink: 0;
+}
+
+/* ─── Before / After cards ──────────────────────────────────────────────── */
+.beforeCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 80, 80, 0.15);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.afterCard {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 16px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── Use case cards ────────────────────────────────────────────────────── */
+.usecaseCard {
+  background: var(--lp-card);
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: border-color 0.2s;
+}
+
+.usecaseCard:hover {
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+/* ─── FAQ accordion ─────────────────────────────────────────────────────── */
+.faqItem {
+  border-bottom: 1px solid var(--lp-border);
+}
+
+.faqBtn {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--lp-text);
+  font-size: 15px;
+  font-weight: 500;
+  gap: 16px;
+  transition: color 0.2s;
+  font-family: inherit;
+}
+
+.faqBtn:hover {
+  color: var(--lp-violet);
+}
+
+.faqContent {
+  max-height: 0;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--lp-muted2);
+  line-height: 1.7;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              padding-bottom 0.35s ease;
+}
+
+.faqOpen .faqContent {
+  max-height: 220px;
+  padding-bottom: 20px;
+}
+
+.faqIcon {
+  flex-shrink: 0;
+  color: var(--lp-muted);
+  transition: color 0.2s, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faqOpen .faqIcon {
+  color: var(--lp-violet);
+  transform: rotate(180deg);
+}
+
+/* ─── Hero form area wrapper ────────────────────────────────────────────── */
+.heroFormArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* ─── Customize panel (landing page) ───────────────────────────────────── */
+.customizeWrap {
+  width: 100%;
+  max-width: 540px;
+  text-align: left;
+  margin-top: 10px;
+}
+
+.customizeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lp-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: color 0.15s;
+}
+
+.customizeToggle:hover {
+  color: var(--lp-text);
+}
+
+.customizeChevron {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.customizeChevronOpen {
+  transform: rotate(180deg);
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.customizePanelBody {
+  margin-top: 10px;
+  border: 1px solid var(--lp-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeInDown 0.2s ease forwards;
+}
+
+.cpLabel {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--lp-muted);
+  margin-bottom: 8px;
+}
+
+.cpPillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cpPill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--lp-border);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lp-muted2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.cpPill:hover {
+  border-color: rgba(139, 92, 246, 0.4);
+  color: var(--lp-text);
+}
+
+.cpPillActive {
+  border-color: rgba(139, 92, 246, 0.55);
+  background: rgba(139, 92, 246, 0.15);
+  color: #c4b5fd;
+}
+
+.cpFeatureGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+
+.cpFeatureLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--lp-muted2);
+  cursor: pointer;
+  transition: color 0.15s;
+  user-select: none;
+}
+
+.cpFeatureLabel:hover {
+  color: var(--lp-text);
+}
+
+.cpCheckbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--lp-violet);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cpResetBtn {
+  font-size: 11px;
+  color: var(--lp-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+
+.cpResetBtn:hover {
+  color: var(--lp-text);
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────────────── */
+.wrapper ::-webkit-scrollbar {
+  width: 4px;
+}
+
+.wrapper ::-webkit-scrollbar-track {
+  background: var(--lp-bg);
+}
+
+.wrapper ::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 2px;
+}
