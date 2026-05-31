@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Link2, Loader2 } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
 import { postTranscript } from "@/lib/api";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 function isValidYouTubeUrl(raw: string): boolean {
@@ -34,6 +33,7 @@ function isValidYouTubeUrl(raw: string): boolean {
 export function URLInput() {
   const [url, setUrl] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
 
   const startTranscript = useStreamsnap((s) => s.startTranscript);
   const setTranscript = useStreamsnap((s) => s.setTranscript);
@@ -78,8 +78,6 @@ export function URLInput() {
       },
       data.transcript_chunks
     );
-
-    // FE-3 will trigger the SSE /generate run; startGenerating() only flips runStatus → generating
     startGenerating();
   }
 
@@ -88,39 +86,57 @@ export function URLInput() {
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit}>
-        <div className="flex gap-2">
+        <div
+          className="flex items-center rounded-xl border px-4 pr-2 py-2 transition-all duration-200"
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            borderColor: focused
+              ? "rgba(139,92,246,0.45)"
+              : "rgba(255,255,255,0.12)",
+            boxShadow: focused
+              ? "0 0 0 3px rgba(139,92,246,0.1)"
+              : "none",
+          }}
+        >
+          <Link2 size={14} color="#71717a" className="mr-3 flex-shrink-0" />
           <input
             data-element-id="url-input"
             type="text"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => { setUrl(e.target.value); setValidationError(null); }}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder="Paste your YouTube stream URL here…"
             className={cn(
-              "flex-1 rounded-lg border border-border bg-[#141414] px-4 py-3",
-              "text-sm text-foreground placeholder:text-muted-foreground",
-              "outline-none focus:border-ring focus:ring-2 focus:ring-ring/30",
-              "transition-colors"
+              "flex-1 bg-transparent text-sm text-white/90",
+              "placeholder:text-[#71717a] outline-none border-0 min-w-0"
             )}
           />
-          <Button
+          <button
             data-element-id="extract-btn"
             type="submit"
             disabled={isFetching}
-            className="shrink-0 h-auto px-5 py-3 text-sm"
+            className="ml-2 flex-shrink-0 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+            style={{
+              background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+            }}
           >
             {isFetching ? (
               <>
-                <Loader2 className="animate-spin" />
+                <Loader2 size={13} className="animate-spin" />
                 Extracting…
               </>
             ) : (
-              "Extract"
+              "Generate pack →"
             )}
-          </Button>
+          </button>
         </div>
       </form>
       {displayError && (
-        <p className="mt-2 text-xs text-destructive">{displayError}</p>
+        <p className="mt-2 text-xs text-red-400 flex items-center gap-1.5">
+          <span>⚠</span>
+          {displayError}
+        </p>
       )}
     </div>
   );

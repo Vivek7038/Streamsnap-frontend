@@ -9,163 +9,134 @@ import type {
   SocialOutput,
 } from "@/types";
 
-export const DEMO_STREAM_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+export const DEMO_STREAM_URL = "https://www.youtube.com/watch?v=hS1YqcewH0c";
 
 export const DEMO_VIDEO_METADATA = {
-  title: "Building a Full-Stack SaaS in One Stream — Auth, Stripe & Deploy",
-  duration: "2:14:33",
-  channel: "DevCraft Live",
+  title: "OpenAI DevDay 2025 — Opening Keynote (Replay)",
+  duration: "1:32:10",
+  channel: "OpenAI",
 };
 
 export const DEMO_SUMMARY: SummaryOutput = {
   summary:
-    "In this 2-hour build session, we shipped a complete SaaS from a blank repo all the way to production. We covered user authentication with Clerk, subscription billing via Stripe, a Next.js 14 App Router frontend, and a Postgres-backed API — then deployed the whole stack to Vercel and Railway. By the end of stream we had real users signing up and a live Stripe webhook processing payments. Every major blocker (JWT mismatch, webhook signature failure, Edge runtime incompatibility) was debugged live and explained in real time.",
+    "Highlights from the DevDay 2025 opening keynote: new releases across models and tooling, practical demos, and what’s next for building agentic products. This recap focuses on the big announcements, the most actionable developer takeaways, and the moments that clearly show where the platform is headed over the next year.",
 };
 
 export const DEMO_TITLES: TitleOutput = {
   titles: [
-    "I Built a Full SaaS in One Stream (Auth + Stripe + Deploy)",
-    "Zero to Production: Full-Stack SaaS in 2 Hours — Live Coding",
-    "How We Shipped a Complete SaaS App Before the Stream Ended",
-    "Building SaaS LIVE: Next.js 14, Clerk, Stripe & Vercel in One Take",
-    "Full-Stack SaaS From Scratch — Auth, Billing & Deploy in 2 Hours",
+    "Everything Announced at OpenAI DevDay 2025 (In One Recap)",
+    "OpenAI DevDay 2025 Keynote: Biggest Launches & Demos",
+    "DevDay 2025: New Models, New Tools, What It Means for Builders",
+    "OpenAI DevDay 2025 — Keynote Highlights You’ll Actually Use",
+    "DevDay 2025 Keynote Recap: Agents, Tools, and What’s Next",
   ],
 };
 
 export const DEMO_CHAPTERS: ChapterOutput = {
   chapters: [
-    { timestamp: "00:00", label: "Intro & what we're building today" },
-    { timestamp: "04:18", label: "Project setup — Next.js 14 & Tailwind" },
-    { timestamp: "14:52", label: "Clerk auth integration (sign-in / sign-up)" },
-    { timestamp: "31:07", label: "Database schema with Drizzle + Neon Postgres" },
-    { timestamp: "48:33", label: "Stripe products & checkout session" },
-    { timestamp: "1:04:22", label: "Webhook handler + subscription sync bug" },
-    { timestamp: "1:22:40", label: "Protected dashboard & billing portal" },
-    { timestamp: "1:38:15", label: "Deploy to Vercel + Railway (live)" },
-    { timestamp: "1:55:04", label: "First real user signs up during stream 🎉" },
-    { timestamp: "2:08:30", label: "Recap, next steps & live Q&A" },
+    { timestamp: "00:00", label: "Kickoff & agenda" },
+    { timestamp: "06:40", label: "Key announcements overview" },
+    { timestamp: "18:05", label: "Live demo: agentic workflows" },
+    { timestamp: "33:20", label: "New developer tooling + APIs" },
+    { timestamp: "48:10", label: "Performance, safety, and reliability notes" },
+    { timestamp: "1:03:55", label: "Use-cases: support, sales, creative" },
+    { timestamp: "1:18:30", label: "Wrap-up & what’s next" },
   ],
 };
 
 export const DEMO_DESCRIPTION: DescriptionOutput = {
-  description: `🔥 We built a complete SaaS app — authentication, billing, database, and deployment — in a single 2-hour live stream. No cuts, no prep, just raw building.
+  description: `OpenAI DevDay 2025 — Opening Keynote (Replay)
 
 ⏱ CHAPTERS
-00:00 Intro & what we're building
-04:18 Project setup — Next.js 14 & Tailwind
-14:52 Clerk auth integration
-31:07 Database schema with Drizzle + Neon
-48:33 Stripe products & checkout session
-1:04:22 Webhook handler & subscription sync
-1:22:40 Protected dashboard & billing portal
-1:38:15 Deploy to Vercel + Railway
-1:55:04 First real user signs up 🎉
-2:08:30 Recap, Q&A & what's next
-
-🛠 TECH STACK
-• Next.js 14 (App Router) + TypeScript
-• Clerk — authentication & user management
-• Stripe — subscriptions, webhooks, billing portal
-• Drizzle ORM + Neon Postgres
-• Vercel (frontend) · Railway (API/database)
+00:00 Kickoff & agenda
+06:40 Key announcements overview
+18:05 Live demo: agentic workflows
+33:20 New developer tooling + APIs
+48:10 Performance, safety, and reliability notes
+1:03:55 Use-cases: support, sales, creative
+1:18:30 Wrap-up & what’s next
 
 🔗 LINKS
-→ GitHub repo: github.com/devcraft/saas-stream
-→ Live app: saasstream.devcraft.io
-→ Join Discord: discord.gg/devcraft
+• DevDay page: openai.com/devday
+• More livestreams: openai.com/live
 
-📌 Pinned comment has full chapter links + resources.
-
-#buildinpublic #nextjs #saas #fullstack #stripe #coding #livecoding`,
+#OpenAIDevDay #OpenAI #AI #Developers`,
 };
 
 export const DEMO_PINNED_COMMENT: PinnedCommentOutput = {
-  comment: `📌 Full resource list from today's stream:
+  comment: `📌 Helpful links
 
-⏱ CHAPTERS (click to jump)
-• 14:52 — Clerk auth setup
-• 31:07 — Drizzle + Neon Postgres
-• 48:33 — Stripe checkout
-• 1:04:22 — Webhook debugging (the juicy part)
-• 1:38:15 — Live deploy
+• DevDay 2025: openai.com/devday
+• Past replays: openai.com/live
 
-🔗 LINKS
-→ GitHub: github.com/devcraft/saas-stream
-→ Live app: saasstream.devcraft.io
-→ Clerk docs: clerk.com/docs
-→ Stripe webhooks guide: stripe.com/docs/webhooks
-
-💬 Drop your questions below — I check every comment. If you want to see Part 2 (adding team accounts + usage limits), hit Like so YouTube knows to recommend it!`,
+What announcement are you most excited to build with?`,
 };
 
 export const DEMO_THUMBNAIL: ThumbnailOutput = {
-  timestamp: "1:04:22",
+  timestamp: "18:05",
   reason:
-    "Peak tension moment — Stripe webhooks were silently failing and the fix came down to a single missing header. The on-camera reaction + visible error screen stops the scroll.",
+    "The first big on-stage demo moment—clear visuals, high energy, and a concrete \"wow\" payoff.",
   text_options: [
-    "MY STRIPE WEBHOOKS WERE BROKEN (for 20 minutes)",
-    "The Bug That Almost Killed the Stream",
-    "When $0 Payments Hit Your Database 💀",
+    "DEV DAY 2025: THE BIG REVEAL",
+    "OPENAI DEV DAY — KEYNOTE HIGHLIGHTS",
+    "WHAT BUILDERS NEED TO KNOW (2025)",
   ],
 };
 
 export const DEMO_CLIPS: ClipOutput = {
   clips: [
     {
-      start: "14:52",
-      end: "18:30",
-      title: "Clerk Auth in 3 Minutes — The Cleanest Setup I've Ever Done",
+      start: "06:40",
+      end: "12:15",
+      title: "All the Key Announcements in 5 Minutes",
       reason:
-        "High-density setup moment with zero dead air. Great standalone Short for devs evaluating auth libraries.",
+        "Fast-paced overview that works as a standalone short-form recap.",
     },
     {
-      start: "1:04:22",
-      end: "1:09:45",
-      title: "Stripe Webhooks Were Broken — Here's the Fix",
+      start: "18:05",
+      end: "23:20",
+      title: "The Demo That Shows Where Agents Are Going",
       reason:
-        "Tense debugging arc with a satisfying resolution. High rewatch value and strong emotional hook.",
+        "Clear before/after payoff; easy to understand without extra context.",
     },
     {
-      start: "1:55:04",
-      end: "1:57:30",
-      title: "First Real User Signs Up During the Stream 🎉",
+      start: "33:20",
+      end: "38:05",
+      title: "Developer Tools Update: What Changed",
       reason:
-        "Authentic reaction, shareable moment, great for community posts and YouTube Shorts.",
+        "Practical developer-focused section with concrete takeaways.",
     },
     {
-      start: "48:33",
-      end: "54:10",
-      title: "Stripe Checkout in Under 5 Minutes",
+      start: "48:10",
+      end: "52:40",
+      title: "Safety + Reliability: The Most Important Notes",
       reason:
-        "Tight, tutorial-style clip. Ranks well standalone as a Short and TikTok tutorial.",
+        "Short, quotable segment that adds credibility and context.",
     },
     {
-      start: "2:08:30",
-      end: "2:14:33",
-      title: "What I'd Do Differently If I Built This Again",
+      start: "1:18:30",
+      end: "1:22:40",
+      title: "Wrap-Up: What’s Next for Builders",
       reason:
-        "Reflective outro clips perform strongly as watch-to-end content. Good CTA hook for subscribers.",
+        "Strong summary moment and natural CTA for following updates.",
     },
   ],
 };
 
 export const DEMO_SOCIAL: SocialOutput = {
   twitter:
-    "Just shipped a full SaaS — auth, billing & deploy — in ONE live stream 🚀\n\nStripe webhooks, Clerk auth, Neon DB, Vercel deploy. All live, no cuts.\n\nReplay is up 👇 #buildinpublic #nextjs",
-  linkedin: `Shipped a complete SaaS product in a single 2-hour live stream — and I'm not sure I'll ever build any other way.
+    "OpenAI DevDay 2025 keynote replay is up.\n\nBig updates for builders: new models, better tooling, and practical demos.\n\nWatch the replay 👇",
+  linkedin: `Just watched the OpenAI DevDay 2025 opening keynote replay.
 
-We went from zero to production: Clerk authentication, Stripe subscriptions, Drizzle + Neon Postgres, and a full deploy to Vercel and Railway. Every bug was fixed on camera, every decision explained in real time.
+The most exciting part: the gap between “cool demo” and “shippable product” is shrinking fast — especially for agentic workflows and developer tooling.
 
-The moment a real user signed up while we were still live made the whole thing worth it.
+If you’re building with AI in production, this keynote is worth your time. Chapters make it easy to jump to what you care about.
 
-Full replay is linked below — chapters in the description so you can jump straight to the parts that matter to you.
+#OpenAI #DevDay #AI #Developers`,
+  youtube_community: `DevDay 2025 keynote replay is up.
 
-#buildinpublic #saas #nextjs #stripe #fullstackdevelopment`,
-  youtube_community: `The replay is LIVE 🎉
-
-We built an entire SaaS in one stream — auth, billing, database, and deploy. And yes, a real user signed up while we were still live.
-
-Chapters are in the description so you can skip to whatever you want (the Stripe webhook debugging at 1:04:22 is… a journey 😅).
-
-What would you want to see in Part 2? Adding team accounts? Usage-based billing? Drop it below 👇`,
+What was your favorite announcement, and what are you planning to build with it?`,
 };
+
+// Source for the demo stream: OpenAI DevDay 2025 page links to the YouTube replay.
+export const DEMO_STREAM_SOURCE = "https://openai.com/devday/";

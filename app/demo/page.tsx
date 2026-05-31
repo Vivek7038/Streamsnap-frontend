@@ -2,12 +2,19 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Zap } from "lucide-react";
+import { ArrowLeft, Zap, ArrowRight } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
-import { ResultCard } from "@/components/ResultCard";
+
+import { VideoMetaBar } from "@/components/VideoMetaBar";
+import { SummaryCard } from "@/components/SummaryCard";
+import { TitlesCard } from "@/components/TitlesCard";
 import { ChaptersCard } from "@/components/ChaptersCard";
+import { DescriptionCard } from "@/components/DescriptionCard";
+import { PinnedCommentCard } from "@/components/PinnedCommentCard";
 import { ThumbnailCard } from "@/components/ThumbnailCard";
+import { ClipsCard } from "@/components/ClipsCard";
 import { SocialCard } from "@/components/SocialCard";
+
 import {
   DEMO_STREAM_URL,
   DEMO_VIDEO_METADATA,
@@ -30,130 +37,131 @@ export default function DemoPage() {
   }, [setStreamUrl]);
 
   return (
-    <main className="min-h-screen px-6 py-8 max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back
-          </Link>
-          <span className="text-border">|</span>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-300">
-            <Zap className="h-3 w-3" />
-            Demo — sample output
+    <>
+      {/* Fixed page background */}
+      <div
+        className="fixed inset-0 -z-10"
+        style={{
+          background: "#080808",
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+        aria-hidden="true"
+      />
+      {/* Top violet glow */}
+      <div
+        className="fixed top-0 left-1/2 -translate-x-1/2 pointer-events-none -z-10"
+        aria-hidden="true"
+        style={{
+          width: 900,
+          height: 400,
+          background:
+            "radial-gradient(ellipse at center, rgba(139,92,246,0.1) 0%, transparent 70%)",
+          filter: "blur(80px)",
+        }}
+      />
+
+      <main className="min-h-screen px-6 py-8 max-w-5xl mx-auto">
+        {/* Header bar */}
+        <div className="flex items-center justify-between mb-6 flex-wrap gap-3 card-slide-in">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-white/70 transition-colors duration-200"
+            >
+              <ArrowLeft size={13} />
+              Back
+            </Link>
+            <div
+              className="w-px h-4"
+              style={{ background: "rgba(255,255,255,0.1)" }}
+            />
+            <div
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
+              style={{
+                borderColor: "rgba(139,92,246,0.3)",
+                background: "rgba(139,92,246,0.1)",
+                color: "#c4b5fd",
+              }}
+            >
+              <Zap size={11} />
+              Demo — sample output
+            </div>
           </div>
+
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            style={{
+              background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+              boxShadow: "0 0 20px rgba(139,92,246,0.3)",
+            }}
+          >
+            Try with your stream
+            <ArrowRight size={13} />
+          </Link>
         </div>
-        <Link
-          href="/app"
-          className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 hover:bg-violet-500 px-4 py-2 text-xs font-semibold text-white transition-colors"
+
+        <VideoMetaBar
+          title={DEMO_VIDEO_METADATA.title}
+          duration={DEMO_VIDEO_METADATA.duration}
+          channel={DEMO_VIDEO_METADATA.channel}
+        />
+
+        {/* Cards — same grid as /app with staggered entrance */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SummaryCard data={DEMO_SUMMARY} animDelay={0} />
+          <TitlesCard data={DEMO_TITLES} animDelay={80} />
+          <ChaptersCard data={DEMO_CHAPTERS} animDelay={160} />
+          <DescriptionCard data={DEMO_DESCRIPTION} animDelay={240} />
+          <PinnedCommentCard data={DEMO_PINNED_COMMENT} animDelay={320} />
+          <ThumbnailCard data={DEMO_THUMBNAIL} animDelay={400} />
+          <ClipsCard data={DEMO_CLIPS} animDelay={480} />
+          <SocialCard data={DEMO_SOCIAL} animDelay={560} />
+        </div>
+
+        {/* Bottom CTA */}
+        <div
+          className="mt-8 rounded-2xl border p-8 text-center card-slide-in"
+          style={{
+            borderColor: "rgba(139,92,246,0.2)",
+            background:
+              "radial-gradient(ellipse at center top, rgba(139,92,246,0.08) 0%, transparent 60%)",
+            animationDelay: "640ms",
+          }}
         >
-          Try with your stream →
-        </Link>
-      </div>
-
-      {/* Video metadata strip */}
-      <div className="mb-6 rounded-xl border border-border bg-[#0f0f0f] px-4 py-3">
-        <p className="text-sm font-medium text-foreground">
-          {DEMO_VIDEO_METADATA.title}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {DEMO_VIDEO_METADATA.duration} · {DEMO_VIDEO_METADATA.channel} ·{" "}
-          <span className="font-mono">{DEMO_STREAM_URL}</span>
-        </p>
-      </div>
-
-      {/* Cards — same grid layout as /app */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-        {/* Summary — full width */}
-        <ResultCard title="Stream Summary" full copyText={DEMO_SUMMARY.summary}>
-          <p className="whitespace-pre-wrap">{DEMO_SUMMARY.summary}</p>
-        </ResultCard>
-
-        {/* Titles */}
-        <ResultCard
-          title="Title Suggestions"
-          copyText={DEMO_TITLES.titles.join("\n")}
-        >
-          <ol className="space-y-1 list-decimal list-inside">
-            {DEMO_TITLES.titles.map((t, i) => (
-              <li key={i}>{t}</li>
-            ))}
-          </ol>
-        </ResultCard>
-
-        {/* Chapters */}
-        <ChaptersCard data={DEMO_CHAPTERS} />
-
-        {/* SEO Description — full width */}
-        <ResultCard
-          title="SEO Description"
-          full
-          copyText={DEMO_DESCRIPTION.description}
-        >
-          <p className="whitespace-pre-wrap">{DEMO_DESCRIPTION.description}</p>
-        </ResultCard>
-
-        {/* Pinned Comment */}
-        <ResultCard
-          title="Pinned Comment"
-          copyText={DEMO_PINNED_COMMENT.comment}
-        >
-          <p className="whitespace-pre-wrap">{DEMO_PINNED_COMMENT.comment}</p>
-        </ResultCard>
-
-        {/* Thumbnail Moment */}
-        <ThumbnailCard data={DEMO_THUMBNAIL} />
-
-        {/* Clip Suggestions — full width */}
-        <ResultCard
-          title="Clip Suggestions"
-          full
-          copyText={DEMO_CLIPS.clips
-            .map((c) => `${c.start}–${c.end} · ${c.title} · ${c.reason}`)
-            .join("\n")}
-        >
-          <ul className="space-y-2">
-            {DEMO_CLIPS.clips.map((c, i) => (
-              <li
-                key={i}
-                className="border-b border-border/40 pb-2 last:border-0 last:pb-0"
-              >
-                <span className="font-mono text-xs text-foreground">
-                  {c.start}–{c.end}
-                </span>
-                <span className="mx-2 text-border">·</span>
-                <span className="font-medium text-foreground">{c.title}</span>
-                <p className="mt-0.5 text-xs">{c.reason}</p>
-              </li>
-            ))}
-          </ul>
-        </ResultCard>
-
-        {/* Social Posts — full width */}
-        <SocialCard data={DEMO_SOCIAL} />
-
-      </div>
-
-      {/* Bottom CTA */}
-      <div className="mt-10 rounded-xl border border-violet-500/20 bg-violet-500/5 p-6 text-center">
-        <p className="text-sm font-semibold text-foreground mb-1">
-          This is what Streamsnap generates for your stream in ~30 seconds.
-        </p>
-        <p className="text-xs text-muted-foreground mb-4">
-          Paste any public YouTube VOD or recently ended live stream URL to get your own content pack.
-        </p>
-        <Link
-          href="/app"
-          className="inline-flex items-center gap-2 rounded-md bg-violet-600 hover:bg-violet-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors"
-        >
-          Generate my content pack →
-        </Link>
-      </div>
-    </main>
+          <div
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium mb-4"
+            style={{
+              borderColor: "rgba(139,92,246,0.3)",
+              background: "rgba(139,92,246,0.1)",
+              color: "#c4b5fd",
+            }}
+          >
+            <Zap size={10} />
+            Free to try · No login required
+          </div>
+          <p className="text-sm font-semibold text-white/90 mb-1">
+            This is what Streamsnap generates for your stream in ~30 seconds.
+          </p>
+          <p className="text-xs text-[#a1a1aa] mb-6 max-w-sm mx-auto leading-relaxed">
+            Paste any public YouTube VOD or recently ended live stream URL to get your own
+            content pack.
+          </p>
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            style={{
+              background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+              boxShadow: "0 0 30px rgba(139,92,246,0.35)",
+            }}
+          >
+            Generate my content pack
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+      </main>
+    </>
   );
 }

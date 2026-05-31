@@ -3,16 +3,32 @@
 import { useEffect, useRef } from "react";
 import { useStreamsnap } from "@/store/useStreamsnap";
 import { postTranscript } from "@/lib/api";
-import { URLInput } from "@/components/URLInput";
-import { CustomizePanel } from "@/components/CustomizePanel";
-import { AgentProgress } from "@/components/AgentProgress";
-import { ResultCard } from "@/components/ResultCard";
-import { ChaptersCard } from "@/components/ChaptersCard";
-import { ThumbnailCard } from "@/components/ThumbnailCard";
-import { SocialCard } from "@/components/SocialCard";
 import { runGenerate } from "@/lib/sseClient";
 import { CANONICAL_AGENTS } from "@/lib/agentMeta";
-import type { SummaryOutput, TitleOutput, DescriptionOutput, PinnedCommentOutput, ClipOutput, UserPreferences } from "@/types";
+import { RotateCcw, Plus } from "lucide-react";
+
+import { AppIdleView } from "@/components/AppIdleView";
+import { VideoMetaBar } from "@/components/VideoMetaBar";
+import { AgentProgress } from "@/components/AgentProgress";
+import { ResultCard } from "@/components/ResultCard";
+
+import { SummaryCard } from "@/components/SummaryCard";
+import { TitlesCard } from "@/components/TitlesCard";
+import { ChaptersCard } from "@/components/ChaptersCard";
+import { DescriptionCard } from "@/components/DescriptionCard";
+import { PinnedCommentCard } from "@/components/PinnedCommentCard";
+import { ThumbnailCard } from "@/components/ThumbnailCard";
+import { ClipsCard } from "@/components/ClipsCard";
+import { SocialCard } from "@/components/SocialCard";
+
+import type {
+  SummaryOutput,
+  TitleOutput,
+  DescriptionOutput,
+  PinnedCommentOutput,
+  ClipOutput,
+  UserPreferences,
+} from "@/types";
 
 export default function AppPage() {
   const runStatus = useStreamsnap((s) => s.runStatus);
@@ -24,6 +40,7 @@ export default function AppPage() {
   const agentResults = useStreamsnap((s) => s.agentResults);
   const agentErrors = useStreamsnap((s) => s.agentErrors);
   const runError = useStreamsnap((s) => s.runError);
+
   const recordAgentComplete = useStreamsnap((s) => s.recordAgentComplete);
   const recordAgentError = useStreamsnap((s) => s.recordAgentError);
   const markDone = useStreamsnap((s) => s.markDone);
@@ -36,13 +53,9 @@ export default function AppPage() {
   const setPreferences = useStreamsnap((s) => s.setPreferences);
 
   const hasRunRef = useRef(false);
-  // Guard for the auto-submit so it fires only once per landing-page navigation.
   const autoSubmittedRef = useRef(false);
 
-  // ── Preset preferences from query params (must run before autoRun) ───────
-  // Landing page serializes tone/audience/features into the URL when redirecting.
-  // Zustand setPreferences is synchronous, so by the time autoRun fires the
-  // store already reflects the chosen settings.
+  // Preset preferences from landing-page query params
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -79,16 +92,22 @@ export default function AppPage() {
     }
 
     setPreferences(update);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Auto-submit when arriving from the landing page ───────────────────────
-  // The landing page stores the URL and navigates here. We detect a pending URL
-  // (streamUrl set, runStatus still idle) and kick off the full transcript flow.
+  // Auto-submit ONLY when arriving from the landing page (it always injects tone+audience params).
+  // Without this guard, navigating to /app after the demo page would auto-fire the API
+  // because the demo page seeds streamUrl into the store.
   useEffect(() => {
     if (autoSubmittedRef.current) return;
     if (runStatus !== "idle") return;
     if (!streamUrl) return;
+
+    // Require landing-page query params — direct navigation / demo → /app should never auto-run
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.get("tone") && !params.get("audience")) return;
+    }
 
     autoSubmittedRef.current = true;
 
@@ -102,19 +121,17 @@ export default function AppPage() {
       const { data } = result;
       setTranscript(
         { title: data.video_title, duration: data.video_duration, channel: data.channel_name },
-        data.transcript_chunks
+        data.transcript_chunks,
       );
       startGenerating();
     }
 
     autoRun();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (runStatus === "idle") {
-      hasRunRef.current = false;
-    }
+    if (runStatus === "idle") hasRunRef.current = false;
   }, [runStatus]);
 
   useEffect(() => {
@@ -128,69 +145,53 @@ export default function AppPage() {
       { transcriptChunks, videoMetadata, preferences },
       {
         onAgentEvent(evt) {
-          if (evt.status === "complete") {
-            recordAgentComplete(evt.agent, evt.data);
-          } else if (evt.status === "error") {
-            recordAgentError(evt.agent, evt.message);
-          }
+          if (evt.status === "complete") recordAgentComplete(evt.agent, evt.data);
+          else if (evt.status === "error") recordAgentError(evt.agent, evt.message);
         },
-        onDone() {
-          markDone();
-        },
-        onError(message) {
-          failRun(message);
-        },
-      }
+        onDone() { markDone(); },
+        onError(message) { failRun(message); },
+      },
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runStatus]);
 
+  // ── Idle / pre-generation error ────────────────────────────────────────────
   const isPreGenerationError =
     runStatus === "error" && !videoMetadata && transcriptChunks.length === 0;
 
   if (runStatus === "idle" || isPreGenerationError) {
-    return (
-      <main className="flex flex-1 flex-col items-center justify-center min-h-screen">
-        <div className="w-full max-w-[720px] mx-auto px-6 py-16 text-center">
-          <h1 className="text-4xl font-bold tracking-tight">
-            Paste your stream URL.{" "}
-            <span className="text-muted-foreground">Get everything to publish.</span>
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground">
-            Chapters, description, titles, thumbnail moment, pinned comment, clips &amp; social —
-            in ~30s.
-          </p>
-
-          <div className="mt-8">
-            <URLInput />
-            <CustomizePanel />
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                ⏱ Timestamped chapters &amp; SEO description, ready to paste.
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                🖼 Best thumbnail moment + clip suggestions, no scrubbing.
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-[#141414] p-4">
-              <p className="text-sm text-foreground">
-                🚀 One-click social posts for X, LinkedIn &amp; YouTube.
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-    );
+    return <AppIdleView />;
   }
 
+  // ── Results view ───────────────────────────────────────────────────────────
   const { enabledFeatures } = preferences;
 
-  function renderCard(key: string) {
+  const actionButtons = (runStatus === "done" || runStatus === "error") && (
+    <>
+      <button
+        type="button"
+        data-element-id="run-again"
+        onClick={() => { hasRunRef.current = false; runAgain(); }}
+        style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.1)", color: "#a1a1aa" }}
+        className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-white/[0.07] hover:text-white/80 hover:border-white/20 transition-all duration-200"
+      >
+        <RotateCcw size={11} />
+        Run again
+      </button>
+      <button
+        type="button"
+        data-element-id="new-url"
+        onClick={reset}
+        style={{ background: "rgba(139,92,246,0.1)", borderColor: "rgba(139,92,246,0.25)", color: "#c4b5fd" }}
+        className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-violet-500/20 transition-all duration-200"
+      >
+        <Plus size={11} />
+        New URL
+      </button>
+    </>
+  );
+
+  function renderCard(key: string, animDelay = 0) {
     const meta = CANONICAL_AGENTS.find((a) => a.key === key);
     if (!meta) return null;
     if (!enabledFeatures[meta.prefKey]) return null;
@@ -200,18 +201,17 @@ export default function AppPage() {
 
     if (status === "error") {
       switch (key) {
-        case "chapters":
-          return <ChaptersCard key={key} data={{ chapters: [] }} error={err} />;
-        case "thumbnail":
-          return <ThumbnailCard key={key} data={{ timestamp: "", reason: "", text_options: [] }} error={err} />;
-        case "social":
-          return <SocialCard key={key} data={{ twitter: "", linkedin: "", youtube_community: "" }} error={err} />;
-        default:
-          return (
-            <ResultCard key={key} title={meta.label} error={err} full={meta.full}>
-              {null}
-            </ResultCard>
-          );
+        case "summary":    return <SummaryCard key={key} data={{ summary: "" }} error={err} animDelay={animDelay} />;
+        case "titles":     return <TitlesCard key={key} data={{ titles: [] }} error={err} animDelay={animDelay} />;
+        case "chapters":   return <ChaptersCard key={key} data={{ chapters: [] }} error={err} animDelay={animDelay} />;
+        case "description":return <DescriptionCard key={key} data={{ description: "" }} error={err} animDelay={animDelay} />;
+        case "pinned_comment": return <PinnedCommentCard key={key} data={{ comment: "" }} error={err} animDelay={animDelay} />;
+        case "thumbnail":  return <ThumbnailCard key={key} data={{ timestamp: "", reason: "", text_options: [] }} error={err} animDelay={animDelay} />;
+        case "clips":      return <ClipsCard key={key} data={{ clips: [] }} error={err} animDelay={animDelay} />;
+        case "social":     return <SocialCard key={key} data={{ twitter: "", linkedin: "", youtube_community: "" }} error={err} animDelay={animDelay} />;
+        default: return (
+          <ResultCard key={key} title={meta.label} error={err} full={meta.full} animDelay={animDelay}>{null}</ResultCard>
+        );
       }
     }
 
@@ -221,128 +221,74 @@ export default function AppPage() {
     if (!data) return null;
 
     switch (key) {
-      case "summary": {
-        const d = data as SummaryOutput;
-        return (
-          <ResultCard key={key} title="Stream Summary" full copyText={d.summary}>
-            <p className="whitespace-pre-wrap">{d.summary}</p>
-          </ResultCard>
-        );
-      }
-      case "titles": {
-        const d = data as TitleOutput;
-        const joined = d.titles.join("\n");
-        return (
-          <ResultCard key={key} title="Title Suggestions" copyText={joined}>
-            <ol className="space-y-1 list-decimal list-inside">
-              {d.titles.map((t, i) => (
-                <li key={i}>{t}</li>
-              ))}
-            </ol>
-          </ResultCard>
-        );
-      }
-      case "chapters":
-        return <ChaptersCard key={key} data={data as import("@/types").ChapterOutput} />;
-      case "description": {
-        const d = data as DescriptionOutput;
-        return (
-          <ResultCard key={key} title="SEO Description" full copyText={d.description}>
-            <p className="whitespace-pre-wrap">{d.description}</p>
-          </ResultCard>
-        );
-      }
-      case "pinned_comment": {
-        const d = data as PinnedCommentOutput;
-        return (
-          <ResultCard key={key} title="Pinned Comment" copyText={d.comment}>
-            <p className="whitespace-pre-wrap">{d.comment}</p>
-          </ResultCard>
-        );
-      }
-      case "thumbnail":
-        return <ThumbnailCard key={key} data={data as import("@/types").ThumbnailOutput} />;
-      case "clips": {
-        const d = data as ClipOutput;
-        const copyText = d.clips
-          .map((c) => `${c.start}–${c.end} · ${c.title} · ${c.reason}`)
-          .join("\n");
-        return (
-          <ResultCard key={key} title="Clip Suggestions" full copyText={copyText}>
-            <ul className="space-y-2">
-              {d.clips.map((c, i) => (
-                <li key={i} className="border-b border-border/40 pb-2 last:border-0 last:pb-0">
-                  <span className="font-mono text-xs text-foreground">
-                    {c.start}–{c.end}
-                  </span>
-                  <span className="mx-2 text-border">·</span>
-                  <span className="font-medium text-foreground">{c.title}</span>
-                  <p className="mt-0.5 text-xs">{c.reason}</p>
-                </li>
-              ))}
-            </ul>
-          </ResultCard>
-        );
-      }
-      case "social":
-        return <SocialCard key={key} data={data as import("@/types").SocialOutput} />;
-      default:
-        return null;
+      case "summary":     return <SummaryCard key={key} data={data as SummaryOutput} animDelay={animDelay} />;
+      case "titles":      return <TitlesCard key={key} data={data as TitleOutput} animDelay={animDelay} />;
+      case "chapters":    return <ChaptersCard key={key} data={data as import("@/types").ChapterOutput} animDelay={animDelay} />;
+      case "description": return <DescriptionCard key={key} data={data as DescriptionOutput} animDelay={animDelay} />;
+      case "pinned_comment": return <PinnedCommentCard key={key} data={data as PinnedCommentOutput} animDelay={animDelay} />;
+      case "thumbnail":   return <ThumbnailCard key={key} data={data as import("@/types").ThumbnailOutput} animDelay={animDelay} />;
+      case "clips":       return <ClipsCard key={key} data={data as ClipOutput} animDelay={animDelay} />;
+      case "social":      return <SocialCard key={key} data={data as import("@/types").SocialOutput} animDelay={animDelay} />;
+      default:            return null;
     }
   }
 
   return (
-    <main className="min-h-screen px-6 py-8 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="text-sm text-muted-foreground">
-          {videoMetadata && (
-            <span>
-              {[videoMetadata.title, videoMetadata.duration, videoMetadata.channel]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          )}
-        </div>
-        <div className="flex gap-2" data-element-id="actions">
-          {(runStatus === "done" || runStatus === "error") && (
-            <button
-              type="button"
-              data-element-id="run-again"
-              onClick={() => {
-                hasRunRef.current = false;
-                runAgain();
-              }}
-              className="inline-flex items-center rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-            >
-              Run again
-            </button>
-          )}
-          {(runStatus === "done" || runStatus === "error") && (
-            <button
-              type="button"
-              data-element-id="new-url"
-              onClick={reset}
-              className="inline-flex items-center rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-            >
-              New URL
-            </button>
-          )}
-        </div>
-      </div>
+    <>
+      {/* Fixed page background */}
+      <div
+        className="fixed inset-0 -z-10"
+        style={{
+          background: "#080808",
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+        aria-hidden="true"
+      />
+      {/* Top violet glow */}
+      <div
+        className="fixed top-0 left-1/2 -translate-x-1/2 pointer-events-none -z-10"
+        aria-hidden="true"
+        style={{
+          width: 900,
+          height: 400,
+          background:
+            "radial-gradient(ellipse at center, rgba(139,92,246,0.1) 0%, transparent 70%)",
+          filter: "blur(80px)",
+        }}
+      />
 
-      {runStatus === "error" && runError && (
-        <div className="mb-6 rounded-xl border border-destructive/40 bg-[#0f0f0f] p-4 text-sm text-destructive">
-          ⚠️ Run failed: {runError.message}
+      <main className="min-h-screen px-6 py-8 max-w-5xl mx-auto">
+        {videoMetadata && (
+          <VideoMetaBar
+            title={videoMetadata.title}
+            duration={videoMetadata.duration}
+            channel={videoMetadata.channel}
+            actions={actionButtons || undefined}
+          />
+        )}
+
+        {runStatus === "error" && runError && (
+          <div
+            className="mb-6 rounded-2xl border border-red-500/30 p-4 flex items-start gap-2"
+            style={{ background: "rgba(239,68,68,0.06)" }}
+          >
+            <span className="text-red-400 text-sm flex-shrink-0 mt-0.5">⚠</span>
+            <p className="text-sm text-red-400">
+              Run failed: {runError.message}
+            </p>
+          </div>
+        )}
+
+        <div className="mb-6">
+          <AgentProgress />
         </div>
-      )}
 
-      <div className="mb-6">
-        <AgentProgress />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {CANONICAL_AGENTS.map((agent) => renderCard(agent.key))}
-      </div>
-    </main>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {CANONICAL_AGENTS.map((agent, i) => renderCard(agent.key, i * 80))}
+        </div>
+      </main>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
 import { cn } from "@/lib/utils";
 import type { UserPreferences } from "@/types";
@@ -46,19 +46,28 @@ export function CustomizePanel() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-white/70 transition-colors duration-200"
       >
+        <SlidersHorizontal size={11} />
         Customize Output
         <ChevronDown
-          className={cn("size-4 transition-transform", open && "rotate-180")}
+          size={11}
+          className={cn("transition-transform duration-250", open && "rotate-180")}
         />
       </button>
 
       {open && (
-        <div className="mt-3 rounded-lg border border-border bg-[#141414] p-4 space-y-5">
+        <div
+          className="mt-3 rounded-xl border p-5 space-y-4"
+          style={{
+            background: "rgba(255,255,255,0.025)",
+            borderColor: "rgba(255,255,255,0.08)",
+            backdropFilter: "blur(12px)",
+          }}
+        >
           {/* Tone */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#71717a]">
               Tone
             </p>
             <div className="flex flex-wrap gap-2">
@@ -67,12 +76,20 @@ export function CustomizePanel() {
                   key={value}
                   type="button"
                   onClick={() => setPreferences({ tone: value })}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  style={
                     preferences.tone === value
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-transparent text-muted-foreground hover:border-foreground/50 hover:text-foreground"
-                  )}
+                      ? {
+                          borderColor: "rgba(139,92,246,0.55)",
+                          background: "rgba(139,92,246,0.15)",
+                          color: "#c4b5fd",
+                        }
+                      : {
+                          borderColor: "rgba(255,255,255,0.1)",
+                          background: "transparent",
+                          color: "#a1a1aa",
+                        }
+                  }
+                  className="rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150 hover:border-violet-500/40 hover:text-white/80"
                 >
                   {label}
                 </button>
@@ -82,7 +99,7 @@ export function CustomizePanel() {
 
           {/* Audience */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#71717a]">
               Audience
             </p>
             <div className="flex flex-wrap gap-2">
@@ -91,12 +108,20 @@ export function CustomizePanel() {
                   key={value}
                   type="button"
                   onClick={() => setPreferences({ audience: value })}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  style={
                     preferences.audience === value
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-transparent text-muted-foreground hover:border-foreground/50 hover:text-foreground"
-                  )}
+                      ? {
+                          borderColor: "rgba(139,92,246,0.55)",
+                          background: "rgba(139,92,246,0.15)",
+                          color: "#c4b5fd",
+                        }
+                      : {
+                          borderColor: "rgba(255,255,255,0.1)",
+                          background: "transparent",
+                          color: "#a1a1aa",
+                        }
+                  }
+                  className="rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150 hover:border-violet-500/40 hover:text-white/80"
                 >
                   {label}
                 </button>
@@ -106,14 +131,14 @@ export function CustomizePanel() {
 
           {/* Outputs */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#71717a]">
               Outputs
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
               {FEATURE_OPTIONS.map(({ key, label }) => (
                 <label
                   key={key}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+                  className="flex cursor-pointer items-center gap-2 text-xs text-[#a1a1aa] hover:text-white/80 transition-colors select-none"
                 >
                   <input
                     type="checkbox"
@@ -126,7 +151,8 @@ export function CustomizePanel() {
                         },
                       })
                     }
-                    className="accent-foreground"
+                    style={{ accentColor: "#8B5CF6" }}
+                    className="w-3.5 h-3.5 cursor-pointer flex-shrink-0"
                   />
                   {label}
                 </label>
@@ -139,7 +165,7 @@ export function CustomizePanel() {
             data-element-id="reset-defaults"
             type="button"
             onClick={resetPreferences}
-            className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors"
+            className="text-[11px] text-[#71717a] underline underline-offset-2 hover:text-white/70 transition-colors"
           >
             Reset to defaults
           </button>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Zap,
@@ -29,6 +30,7 @@ import {
   XCircle,
   CheckCircle2,
   X,
+  Play,
 } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
 import styles from "./landing.module.css";
@@ -60,7 +62,7 @@ function isValidYouTubeUrl(raw: string): boolean {
 const FAQS = [
   {
     q: "Does Streamsnap require a YouTube login?",
-    a: "No. Streamsnap works from a public YouTube VOD URL and does not require login or channel connection. Just paste the URL and go.",
+    a: "No. Streamsnap works from a public YouTube live stream URL and does not require login or channel connection. Just paste the URL and go.",
   },
   {
     q: "Does it post to my social accounts automatically?",
@@ -80,7 +82,7 @@ const FAQS = [
   },
   {
     q: "Does it work on active live streams?",
-    a: "Streamsnap is designed for public VODs or recently ended streams. Processing an active live stream in real-time is not currently supported.",
+    a: "Streamsnap is designed for public live streams or recently ended replays. Processing an active live stream in real-time is not currently supported.",
   },
 ];
 
@@ -233,8 +235,8 @@ export default function LandingPage() {
           </h1>
 
           {/* Subheadline */}
-          <p style={{ fontSize: "clamp(16px,1.5vw,19px)", color: "var(--lp-muted2)", maxWidth: 580, margin: "0 auto 44px", lineHeight: 1.65, fontWeight: 400 }}>
-            Paste a YouTube VOD URL and get chapters, titles, descriptions, pinned comments,
+          <p style={{ fontSize: "clamp(17px,1.5vw,20px)", color: "var(--lp-muted2)", maxWidth: 580, margin: "0 auto 44px", lineHeight: 1.65, fontWeight: 400 }}>
+            Paste a YouTube live stream URL and get chapters, titles, descriptions, pinned comments,
             thumbnail moments, clip ideas, and social posts — in ~30 seconds.
           </p>
 
@@ -427,12 +429,11 @@ export default function LandingPage() {
           {/* Right column */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div data-reveal className={styles.reveal} style={{ borderRadius: 16, overflow: "hidden", height: 220, position: "relative", border: "1px solid var(--lp-border)" }}>
-              <img
+              <Image
                 src="https://images.pexels.com/photos/1188751/pexels-photo-1188751.jpeg?auto=compress&cs=tinysrgb&w=800&q=80&fit=crop"
                 alt="Video editing timeline by Alex Fu on Pexels"
-                decoding="async"
-                loading="lazy"
-                style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.65, filter: "saturate(0.5)" }}
+                fill
+                style={{ objectFit: "cover", opacity: 0.65, filter: "saturate(0.5)" }}
               />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 30%, #080808 100%)" }} />
               <div style={{ position: "absolute", bottom: 20, left: 20 }}>
@@ -496,7 +497,7 @@ export default function LandingPage() {
               </div>
               <span className={styles.pill} style={{ marginBottom: 12 }}>Step 01</span>
               <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)", marginBottom: 10, letterSpacing: "-0.02em", marginTop: 12 }}>Paste your URL</h3>
-              <p style={{ fontSize: 14, color: "var(--lp-muted2)", lineHeight: 1.65 }}>Drop in any public YouTube VOD or recently ended live stream URL. No login, no channel connection required.</p>
+              <p style={{ fontSize: 15, color: "var(--lp-muted2)", lineHeight: 1.65 }}>Drop in any public YouTube live stream URL. No login, no channel connection required.</p>
               <div style={{ marginTop: 20, background: "rgba(255,255,255,0.03)", border: "1px solid var(--lp-border)", borderRadius: 8, padding: "10px 14px", fontSize: 12, fontFamily: "monospace", color: "var(--lp-muted)", wordBreak: "break-all" }}>
                 youtube.com/watch?v=<span style={{ color: "var(--lp-violet)" }}>dQw4w9WgXcQ</span>
               </div>
@@ -544,119 +545,236 @@ export default function LandingPage() {
           <h2 style={{ fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1, marginBottom: 16 }}>
             Everything to publish.<br /><span className={styles.gradientText}>Nothing to write manually.</span>
           </h2>
-          <p style={{ color: "var(--lp-muted2)", fontSize: 16, maxWidth: 460, margin: "0 auto" }}>
-            Eight output cards generated from your transcript — all copy-ready, all formatted.
+          <p style={{ color: "var(--lp-muted2)", fontSize: 17, maxWidth: 460, margin: "0 auto" }}>
+            Eight output cards generated from your live stream — all copy-ready, all formatted.
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16 }}>
-          {/* Chapters — spans 2 cols */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ gridColumn: "span 2", padding: 36, background: "linear-gradient(135deg,rgba(139,92,246,0.06) 0%,rgba(8,8,8,0) 60%)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(139,92,246,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <ListOrdered size={17} color="var(--lp-violet)" />
-                  </div>
-                  <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--lp-text)" }}>Timestamped Chapters</h3>
-                </div>
-                <p style={{ fontSize: 13, color: "var(--lp-muted2)", maxWidth: 300, lineHeight: 1.6 }}>YouTube-ready chapter list. Paste straight into your description and make your VOD easy to navigate.</p>
+        <div className={styles.bentoGrid}>
+
+          {/* 1. Chapters — 2 cols, 2 rows */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal} ${styles.bentoSpan2} ${styles.bentoRowSpan2}`}
+            style={{ padding: 32, background: "linear-gradient(135deg,rgba(139,92,246,0.06) 0%,rgba(8,8,8,0) 60%)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(139,92,246,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <ListOrdered size={17} color="var(--lp-violet)" />
               </div>
-              <div style={{ background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.15)", borderRadius: 12, padding: "16px 20px", fontFamily: "monospace", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 2, minWidth: 200, flexShrink: 0 }}>
-                <span style={{ color: "var(--lp-violet)" }}>00:00</span> Intro<br />
-                <span style={{ color: "var(--lp-violet)" }}>04:32</span> Building the feature<br />
-                <span style={{ color: "var(--lp-violet)" }}>28:44</span> First major bug<br />
-                <span style={{ color: "var(--lp-violet)" }}>51:10</span> Final demo
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--lp-text)" }}>Timestamped Chapters</h3>
+            </div>
+            <p style={{ fontSize: 14, color: "var(--lp-muted2)", maxWidth: 400, lineHeight: 1.65, marginBottom: 20 }}>
+              YouTube-ready chapter list. Paste straight into your description and make your replay easy to navigate.
+            </p>
+            <div className={styles.bentoScanContainer}
+              style={{ background: "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.12)", borderRadius: 12, padding: "18px 22px", minHeight: 165 }}>
+              <div className={styles.bentoScanLine} />
+              {[
+                { time: "00:00", label: "Intro & what we're building today" },
+                { time: "04:32", label: "Project setup & dependencies" },
+                { time: "18:44", label: "Building the core feature" },
+                { time: "42:10", label: "Debugging live on stream" },
+                { time: "1:04:22", label: "First real user signs up 🎉" },
+              ].map((ch, i) => (
+                <div key={ch.time} className={styles.streamLine}
+                  style={{ animationDelay: `${i * 0.35}s`, fontFamily: "monospace", fontSize: 13, marginBottom: 11, display: "flex", alignItems: "center", gap: 12 }}>
+                  <span style={{ color: "var(--lp-violet)", width: 54, flexShrink: 0, fontWeight: 700 }}>{ch.time}</span>
+                  <span style={{ color: "var(--lp-muted2)" }}>{ch.label}</span>
+                </div>
+              ))}
+              <span className={styles.bentoCursor} />
+            </div>
+          </div>
+
+          {/* 2. Title Suggestions */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(74,222,128,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Type size={16} color="#4ADE80" />
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Title Suggestions</h3>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>
+              Multiple YouTube-optimized title ideas. Curiosity-driven, under 60 chars.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              {["I Built a Full SaaS in One Stream", "Zero to Production in 2 Hours"].map((title, i) => (
+                <div key={title} className={styles.streamLine}
+                  style={{ animationDelay: `${i * 0.4 + 0.2}s`, background: "rgba(74,222,128,0.04)", border: "1px solid rgba(74,222,128,0.1)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "var(--lp-muted2)" }}>
+                  {title}
+                </div>
+              ))}
+              <div className={styles.streamLine}
+                style={{ animationDelay: "1.1s", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.22)", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "var(--lp-text)", display: "flex", alignItems: "center" }}>
+                How We Shipped Before Stream Ended<span className={styles.bentoCursor} />
               </div>
             </div>
           </div>
 
-          {/* Social Posts */}
+          {/* 3. Thumbnail Moment */}
           <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <Share2 size={17} color="#818CF8" />
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(251,191,36,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <ImageIcon size={16} color="#FBB024" />
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Thumbnail Moment</h3>
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Social Posts</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 16 }}>Platform-specific copy for X, LinkedIn, and YouTube Community. One-click prefill.</p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {["𝕏 / Twitter", "LinkedIn", "YouTube"].map((p) => (
-                <div key={p} style={{ padding: "6px 12px", background: "rgba(255,255,255,0.04)", border: "1px solid var(--lp-border)", borderRadius: 6, fontSize: 11, color: "var(--lp-muted2)" }}>{p}</div>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>Best timestamp + text overlay ideas. No scrubbing required.</p>
+            <div style={{ position: "relative", borderRadius: 10, overflow: "hidden", background: "#0d0d1a", border: "1px solid rgba(251,176,36,0.2)", aspectRatio: "16/9" }}>
+              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, #0d0d1a 0%, #1a1040 50%, #0f1a30 100%)" }} />
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div className={styles.bentoFloatItem}
+                  style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(251,176,36,0.12)", border: "2px solid rgba(251,176,36,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Play size={20} color="#FBB024" fill="#FBB024" />
+                </div>
+              </div>
+              <div style={{ position: "absolute", bottom: 6, right: 8, background: "rgba(0,0,0,0.8)", borderRadius: 5, padding: "2px 8px", fontSize: 12, fontFamily: "monospace", fontWeight: 700, color: "#FBB024" }}>
+                1:04:22
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Stream Summary */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(110,231,183,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <BookOpen size={16} color="#6EE7B7" />
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Stream Summary</h3>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>
+              3–4 sentence overview. Reuse in newsletters, community posts, or archives.
+            </p>
+            <div className={styles.bentoScanContainer}
+              style={{ background: "rgba(110,231,183,0.03)", border: "1px solid rgba(110,231,183,0.1)", borderRadius: 8, padding: "12px 14px" }}>
+              <div className={styles.bentoScanLine} style={{ background: "linear-gradient(90deg, transparent, rgba(110,231,183,0.8), transparent)" }} />
+              <p className={styles.streamLine} style={{ animationDelay: "0.1s", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 1.75, margin: 0 }}>
+                In this 2-hour build session, we shipped a complete SaaS from blank repo to production — auth, billing, database, and deploy. Every major blocker was debugged live<span className={styles.bentoCursor} />
+              </p>
+            </div>
+          </div>
+
+          {/* 5. SEO Description — 2 cols */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal} ${styles.bentoSpan2}`}
+            style={{ padding: 28, background: "linear-gradient(135deg,rgba(99,102,241,0.05) 0%,rgba(8,8,8,0) 60%)" }}>
+            <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
+              <div style={{ flexShrink: 0, maxWidth: 200 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <FileText size={16} color="#818CF8" />
+                  </div>
+                  <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>SEO Description</h3>
+                </div>
+                <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.65 }}>
+                  Complete YouTube description with hook, summary, chapters, links &amp; hashtags — ready to paste.
+                </p>
+              </div>
+              <div className={styles.bentoScanContainer}
+                style={{ flex: 1, background: "rgba(255,255,255,0.02)", border: "1px solid var(--lp-border)", borderRadius: 10, padding: "14px 16px", minHeight: 100, overflow: "hidden" }}>
+                <div className={styles.bentoScanLine} style={{ background: "linear-gradient(90deg, transparent, rgba(129,140,248,0.8), transparent)" }} />
+                {[
+                  { text: "🔥 We built a complete SaaS app in one live stream...", color: "var(--lp-text)" },
+                  { text: "⏱ Chapters: 00:00 Intro · 04:32 Setup · 14:52 Auth...", color: "var(--lp-muted2)" },
+                  { text: "🔗 github.com/devcraft · discord.gg/devcraft", color: "var(--lp-muted2)" },
+                  { text: "#buildinpublic #saas #nextjs #stripe", color: "#818CF8" },
+                ].map((line, i) => (
+                  <div key={i} className={styles.streamLine}
+                    style={{ animationDelay: `${i * 0.28}s`, fontSize: 12, color: line.color, lineHeight: 1.9 }}>
+                    {line.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Social Posts */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Share2 size={16} color="#818CF8" />
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Social Posts</h3>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 16 }}>
+              Platform-specific copy for X, LinkedIn, and YouTube Community. One-click prefill.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+              {[
+                { label: "𝕏 / Twitter", color: "#60A5FA", bg: "rgba(96,165,250,0.07)", border: "rgba(96,165,250,0.2)" },
+                { label: "LinkedIn", color: "#818CF8", bg: "rgba(129,140,248,0.07)", border: "rgba(129,140,248,0.2)" },
+                { label: "YouTube Community", color: "#F87171", bg: "rgba(248,113,113,0.07)", border: "rgba(248,113,113,0.2)" },
+              ].map((p, i) => (
+                <div key={p.label} className={styles.streamLine}
+                  style={{ animationDelay: `${i * 0.32}s`, display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", background: p.bg, border: `1px solid ${p.border}`, borderRadius: 9 }}>
+                  <div className={styles.broadcastDot} style={{ background: p.color, color: p.color }}>
+                    <div className={styles.broadcastRing} />
+                  </div>
+                  <span style={{ fontSize: 13, color: p.color, fontWeight: 500 }}>{p.label}</span>
+                  <span style={{ fontSize: 11, color: "var(--lp-muted)", marginLeft: "auto" }}>Ready</span>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Thumbnail Moment */}
+          {/* 7. Clip Suggestions */}
           <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(251,191,36,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <ImageIcon size={17} color="#FBB024" />
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(248,113,113,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Scissors size={16} color="#F87171" />
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Clip Suggestions</h3>
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Thumbnail Moment</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 16 }}>Best timestamp + 3 text overlay ideas. No scrubbing required.</p>
-            <div style={{ background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.12)", borderRadius: 8, padding: "10px 12px" }}>
-              <div style={{ fontSize: 11, color: "var(--lp-muted)", marginBottom: 4 }}>Best moment</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#FBB024", fontFamily: "monospace" }}>1:04:22</div>
-            </div>
-          </div>
-
-          {/* Titles */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(74,222,128,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <Type size={17} color="#4ADE80" />
-            </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Title Suggestions</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>Multiple YouTube-optimized title ideas. Curiosity-driven, under 60 chars.</p>
-          </div>
-
-          {/* SEO Description — spans 2 cols */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ gridColumn: "span 2", padding: 36, background: "linear-gradient(135deg,rgba(99,102,241,0.05) 0%,rgba(8,8,8,0) 60%)" }}>
-            <div style={{ display: "flex", gap: 28, alignItems: "flex-start" }}>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <FileText size={17} color="#818CF8" />
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>
+              Best moments for Shorts, TikTok, Reels. Start + end timestamps with title ideas.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+              {[
+                { start: "14:52", end: "18:30", w: "65%", title: "Clerk Auth Setup" },
+                { start: "1:04:22", end: "1:09:45", w: "88%", title: "Stripe Webhook Fix" },
+                { start: "1:55:04", end: "1:57:30", w: "42%", title: "First User Signup 🎉" },
+              ].map((clip, i) => (
+                <div key={i} className={styles.streamLine} style={{ animationDelay: `${i * 0.38}s` }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5, fontSize: 11 }}>
+                    <span style={{ color: "#F87171", fontFamily: "monospace" }}>{clip.start} – {clip.end}</span>
+                    <span style={{ color: "var(--lp-muted)" }}>{clip.title}</span>
                   </div>
-                  <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--lp-text)" }}>SEO Description</h3>
+                  <div style={{ height: 5, background: "rgba(255,255,255,0.05)", borderRadius: 3, overflow: "hidden" }}>
+                    <div className={styles.bentoBar}
+                      style={{ width: clip.w, background: "rgba(248,113,113,0.55)", animationDelay: `${i * 0.38 + 0.4}s`, height: "100%", borderRadius: 3 }} />
+                  </div>
                 </div>
-                <p style={{ fontSize: 13, color: "var(--lp-muted2)", maxWidth: 280, lineHeight: 1.65 }}>Complete YouTube description with hook, summary, chapters, links placeholder, hashtags — ready to paste.</p>
+              ))}
+            </div>
+          </div>
+
+          {/* 8. Pinned Comment */}
+          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(196,181,253,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Pin size={16} color="#C4B5FD" />
               </div>
-              <div style={{ flex: 1, background: "rgba(255,255,255,0.02)", border: "1px solid var(--lp-border)", borderRadius: 10, padding: "14px 16px", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 1.9 }}>
-                <span style={{ color: "var(--lp-text)" }}>🔥 We built a complete SaaS in one live stream...</span><br />
-                ⏱ Chapters: 00:00 Intro · 04:32 Setup...<br />
-                🔗 Links: github.com/…<br />
-                <span style={{ color: "var(--lp-violet)" }}>#buildinpublic #saas #coding</span>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)" }}>Pinned Comment</h3>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>
+              Ready-to-post pinned comment with chapters, links, and engagement prompt.
+            </p>
+            <div style={{ background: "rgba(196,181,253,0.04)", border: "1px solid rgba(196,181,253,0.12)", borderRadius: 10, padding: "12px 14px" }}>
+              <div style={{ display: "flex", gap: 9, alignItems: "flex-start" }}>
+                <div style={{ width: 28, height: 28, borderRadius: "50%", background: "linear-gradient(135deg, #C4B5FD, #8B5CF6)", flexShrink: 0 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: "#C4B5FD", marginBottom: 5 }}>@yourchannel</div>
+                  <div className={styles.streamLine} style={{ animationDelay: "0.15s", fontSize: 12, color: "var(--lp-muted2)", lineHeight: 1.75 }}>
+                    📌 Full resource list:<br />
+                    • 14:52 — Clerk auth setup<br />
+                    • 1:04:22 — Webhook debugging<span className={styles.bentoCursor} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ marginTop: 9, paddingTop: 9, borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", gap: 6 }}>
+                <Pin size={10} color="var(--lp-violet)" />
+                <span style={{ fontSize: 11, color: "var(--lp-violet)", fontWeight: 500 }}>Pinned by creator</span>
               </div>
             </div>
           </div>
 
-          {/* Stream Summary */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(110,231,183,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <BookOpen size={17} color="#6EE7B7" />
-            </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Stream Summary</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>3–4 sentence overview of what happened. Reuse in newsletters, community posts, or archives.</p>
-          </div>
-
-          {/* Clip Suggestions */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(248,113,113,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <Scissors size={17} color="#F87171" />
-            </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Clip Suggestions</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6, marginBottom: 14 }}>Best moments for Shorts, TikTok, Reels. Start + end timestamps with title ideas.</p>
-            <div style={{ fontFamily: "monospace", fontSize: 11, color: "var(--lp-muted)", background: "rgba(255,255,255,0.02)", border: "1px solid var(--lp-border)", borderRadius: 6, padding: "8px 10px" }}>
-              <span style={{ color: "#F87171" }}>14:23–17:45</span> · "Why devs get this wrong"
-            </div>
-          </div>
-
-          {/* Pinned Comment */}
-          <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(196,181,253,0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
-              <Pin size={17} color="#C4B5FD" />
-            </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--lp-text)", marginBottom: 8 }}>Pinned Comment</h3>
-            <p style={{ fontSize: 13, color: "var(--lp-muted2)", lineHeight: 1.6 }}>Ready-to-post pinned comment with chapters, links, and engagement prompt. The one most streamers skip.</p>
-          </div>
         </div>
       </section>
 
@@ -817,7 +935,7 @@ export default function LandingPage() {
             <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>Features</a>
             <a href="#how-it-works" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>How it works</a>
             <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>FAQ</a>
-            <span style={{ fontSize: 12, color: "var(--lp-muted)" }}>© 2025 Streamsnap</span>
+            <span style={{ fontSize: 12, color: "var(--lp-muted)" }}>© 2026 Streamsnap</span>
           </div>
         </div>
       </footer>

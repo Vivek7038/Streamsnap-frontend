@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Share2 } from "lucide-react";
+import { Share2, Heart, MessageCircle, Repeat2, BarChart3, ThumbsUp, Send } from "lucide-react";
 import { ResultCard } from "@/components/ResultCard";
 import { CopyButton } from "@/components/CopyButton";
 import { useStreamsnap } from "@/store/useStreamsnap";
@@ -10,6 +9,7 @@ import type { SocialOutput } from "@/types";
 interface SocialCardProps {
   data: SocialOutput;
   error?: string | null;
+  animDelay?: number;
 }
 
 // Converts any YouTube URL to the short youtu.be/VIDEO_ID form.
@@ -27,25 +27,358 @@ function toShortYouTubeUrl(url: string): string {
     }
     if (videoId) return `https://youtu.be/${videoId}`;
   } catch {
-    // fall through to original
+    // fall through
   }
   return url;
 }
 
-// Twitter counts any URL as 23 chars (t.co). Leave room for "\n\n" + URL.
 const MAX_TWEET_TEXT = 280 - 23 - 2;
 
-export function SocialCard({ data, error }: SocialCardProps) {
+// ─── X (Twitter) post mockup ───────────────────────────────────────────────
+function XPostMockup({ text, onPost }: { text: string; onPost: () => void }) {
+  return (
+    <div
+      style={{
+        background: "#000",
+        border: "1px solid #2f3336",
+        borderRadius: 14,
+        padding: "14px 16px",
+      }}
+    >
+      <div style={{ display: "flex", gap: 11 }}>
+        {/* Avatar */}
+        <div
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 14,
+            fontWeight: 700,
+            color: "white",
+          }}
+        >
+          S
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: 5,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontWeight: 700, fontSize: 14, color: "#e7e9ea" }}>
+                Your Channel
+              </span>
+              <span style={{ fontSize: 13, color: "#71767b" }}>@yourchannel</span>
+            </div>
+            <span style={{ color: "#e7e9ea", fontSize: 16, fontWeight: 900 }}>𝕏</span>
+          </div>
+          <p
+            style={{
+              fontSize: 13,
+              color: "#e7e9ea",
+              whiteSpace: "pre-wrap",
+              lineHeight: 1.55,
+              margin: 0,
+              wordBreak: "break-word",
+            }}
+          >
+            {text}
+          </p>
+          {/* Engagement bar */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginTop: 12,
+              paddingTop: 10,
+              borderTop: "1px solid #1e2732",
+            }}
+          >
+            <div style={{ display: "flex", gap: 18 }}>
+              {[
+                { icon: <MessageCircle size={14} />, count: "12" },
+                { icon: <Repeat2 size={14} />, count: "48" },
+                { icon: <Heart size={14} />, count: "284" },
+                { icon: <BarChart3 size={14} />, count: "14.2K" },
+              ].map(({ icon, count }, i) => (
+                <span
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    color: "#71767b",
+                    fontSize: 12,
+                    cursor: "default",
+                    userSelect: "none",
+                  }}
+                >
+                  {icon}
+                  <span>{count}</span>
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={onPost}
+              style={{
+                background: "#1d9bf0",
+                borderRadius: 999,
+                padding: "5px 18px",
+                border: "none",
+                color: "white",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                transition: "opacity 0.15s",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              Post
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── LinkedIn post mockup ──────────────────────────────────────────────────
+function LinkedInMockup({
+  text,
+}: {
+  text: string;
+}) {
+  return (
+    <div
+      style={{
+        background: "#1b1f23",
+        border: "1px solid rgba(255,255,255,0.1)",
+        borderRadius: 14,
+        overflow: "hidden",
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          padding: "13px 14px 10px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 6,
+              background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "white",
+              fontWeight: 800,
+              fontSize: 15,
+            }}
+          >
+            S
+          </div>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "#e0e0e0" }}>
+              Your Channel
+            </div>
+            <div style={{ fontSize: 11, color: "#9e9e9e" }}>Creator · 1st</div>
+          </div>
+        </div>
+        <span style={{ fontSize: 18, color: "#0a66c2", fontWeight: 900 }}>in</span>
+      </div>
+      {/* Post text */}
+      <div style={{ padding: "0 14px 12px" }}>
+        <p
+          style={{
+            fontSize: 13,
+            color: "#c4c4c4",
+            whiteSpace: "pre-wrap",
+            lineHeight: 1.65,
+            margin: 0,
+            display: "-webkit-box",
+            WebkitLineClamp: 5,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            wordBreak: "break-word",
+          }}
+        >
+          {text}
+        </p>
+      </div>
+      {/* Engagement */}
+      <div
+        style={{
+          padding: "8px 14px 12px",
+          borderTop: "1px solid rgba(255,255,255,0.07)",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div style={{ display: "flex", gap: 14 }}>
+          {[
+            { icon: <ThumbsUp size={13} />, label: "Like" },
+            { icon: <MessageCircle size={13} />, label: "Comment" },
+            { icon: <Repeat2 size={13} />, label: "Repost" },
+            { icon: <Send size={13} />, label: "Send" },
+          ].map(({ icon, label }) => (
+            <span
+              key={label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                color: "#9e9e9e",
+                fontSize: 11,
+                cursor: "default",
+                userSelect: "none",
+              }}
+            >
+              {icon} {label}
+            </span>
+          ))}
+        </div>
+        <span
+          style={{
+            color: "#9e9e9e",
+            fontSize: 11,
+            userSelect: "none",
+          }}
+        >
+          Copy and paste into LinkedIn
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ─── YouTube Community post mockup ─────────────────────────────────────────
+function YTCommunityMockup({
+  text,
+}: {
+  text: string;
+}) {
+  return (
+    <div
+      style={{
+        background: "#1b1b1b",
+        border: "1px solid rgba(255,255,255,0.1)",
+        borderRadius: 14,
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ padding: "13px 14px 10px", display: "flex", alignItems: "center", gap: 10 }}>
+        <div
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #F87171, #ef4444)",
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "white",
+            fontWeight: 800,
+            fontSize: 14,
+          }}
+        >
+          S
+        </div>
+        <div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#e0e0e0" }}>Your Channel</div>
+          <div style={{ fontSize: 11, color: "#9e9e9e" }}>@yourchannel · just now</div>
+        </div>
+      </div>
+      <div style={{ padding: "0 14px 12px" }}>
+        <p
+          style={{
+            fontSize: 13,
+            color: "#c4c4c4",
+            whiteSpace: "pre-wrap",
+            lineHeight: 1.65,
+            margin: 0,
+            display: "-webkit-box",
+            WebkitLineClamp: 5,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            wordBreak: "break-word",
+          }}
+        >
+          {text}
+        </p>
+      </div>
+      <div
+        style={{
+          padding: "8px 14px 12px",
+          borderTop: "1px solid rgba(255,255,255,0.07)",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div style={{ display: "flex", gap: 14 }}>
+          {[
+            { icon: <ThumbsUp size={13} />, label: "Like" },
+            { icon: <MessageCircle size={13} />, label: "Reply" },
+          ].map(({ icon, label }) => (
+            <span
+              key={label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                color: "#9e9e9e",
+                fontSize: 11,
+                cursor: "default",
+                userSelect: "none",
+              }}
+            >
+              {icon} {label}
+            </span>
+          ))}
+        </div>
+        <span
+          style={{
+            color: "#9e9e9e",
+            fontSize: 11,
+            userSelect: "none",
+          }}
+        >
+          Copy and paste into YouTube Community
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main SocialCard ────────────────────────────────────────────────────────
+export function SocialCard({ data, error, animDelay }: SocialCardProps) {
   const streamUrl = useStreamsnap((s) => s.streamUrl);
-  const [ytTooltip, setYtTooltip] = useState(false);
-  const [liTooltip, setLiTooltip] = useState(false);
-  const ytTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const liTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shortUrl = toShortYouTubeUrl(streamUrl);
 
   const allDrafts = [
-    `Twitter:\n${data.twitter}`,
+    `X / Twitter:\n${data.twitter}`,
     `LinkedIn:\n${data.linkedin}`,
     `YouTube Community:\n${data.youtube_community}`,
   ].join("\n\n---\n\n");
@@ -59,102 +392,52 @@ export function SocialCard({ data, error }: SocialCardProps) {
     window.open(`https://x.com/intent/tweet?text=${text}`, "_blank");
   }
 
-  function handleLinkedIn() {
-    // Open the window first — clipboard.writeText is async and calling window.open
-    // after an await causes popup blockers to fire in most browsers.
-    window.open(
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shortUrl)}`,
-      "_blank"
-    );
-    // LinkedIn's share URL cannot prefill post text; copy it so the user can paste.
-    navigator.clipboard.writeText(data.linkedin).catch(() => {});
-    setLiTooltip(true);
-    if (liTimerRef.current) clearTimeout(liTimerRef.current);
-    liTimerRef.current = setTimeout(() => setLiTooltip(false), 3500);
-  }
-
-  function handleYouTube() {
-    // Open window first, then copy — same popup-blocker reason as LinkedIn.
-    window.open("https://www.youtube.com/", "_blank");
-    navigator.clipboard.writeText(data.youtube_community).catch(() => {});
-    setYtTooltip(true);
-    if (ytTimerRef.current) clearTimeout(ytTimerRef.current);
-    ytTimerRef.current = setTimeout(() => setYtTooltip(false), 3000);
-  }
-
-  const actions = (
-    <div className="flex flex-wrap gap-2 mt-1">
-      <button
-        type="button"
-        data-element-id="post-twitter"
-        onClick={handleTwitter}
-        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-      >
-        Post to X / Twitter
-      </button>
-      <div className="relative">
-        <button
-          type="button"
-          data-element-id="post-linkedin"
-          onClick={handleLinkedIn}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-        >
-          Share on LinkedIn
-        </button>
-        {liTooltip && (
-          <span className="absolute bottom-full left-0 mb-1 whitespace-nowrap rounded bg-[#2a2a2a] border border-border px-2 py-1 text-xs text-foreground">
-            Text copied — paste it in your LinkedIn post
-          </span>
-        )}
-      </div>
-      <div className="relative">
-        <button
-          type="button"
-          data-element-id="post-youtube"
-          onClick={handleYouTube}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#1a1a1a] px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-ring transition-colors"
-        >
-          Post to YouTube Community
-        </button>
-        {ytTooltip && (
-          <span className="absolute bottom-full left-0 mb-1 whitespace-nowrap rounded bg-[#2a2a2a] border border-border px-2 py-1 text-xs text-foreground">
-            Text copied — paste it in your Community tab
-          </span>
-        )}
-      </div>
-    </div>
-  );
-
   return (
     <ResultCard
       title="Social Posts"
-      icon={<Share2 className="h-4 w-4" />}
+      icon={<Share2 size={14} />}
+      accent="#60A5FA"
       copyText={allDrafts}
       error={error}
       full
-      actions={actions}
+      animDelay={animDelay}
     >
-      <div className="space-y-4">
+      <div className="space-y-5">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#71717a]">
+          Preview · how it will look when posted
+        </p>
+
+        {/* ── X / Twitter ── */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-medium text-foreground">X / Twitter</p>
-            <CopyButton text={data.twitter} />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[12px] font-semibold" style={{ color: "#60A5FA" }}>
+              𝕏 / Twitter
+            </span>
+            <CopyButton text={data.twitter} accent="#60A5FA" />
           </div>
-          <p className="whitespace-pre-wrap">{data.twitter}</p>
+          <XPostMockup text={data.twitter} onPost={handleTwitter} />
         </div>
+
+        {/* ── LinkedIn ── */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-medium text-foreground">LinkedIn</p>
-            <CopyButton text={data.linkedin} />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[12px] font-semibold" style={{ color: "#818CF8" }}>
+              LinkedIn
+            </span>
+            <CopyButton text={data.linkedin} accent="#818CF8" />
           </div>
-          <p className="whitespace-pre-wrap">{data.linkedin}</p>
+          <LinkedInMockup text={data.linkedin} />
         </div>
+
+        {/* ── YouTube Community ── */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-medium text-foreground">YouTube Community</p>
-            <CopyButton text={data.youtube_community} />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[12px] font-semibold" style={{ color: "#F87171" }}>
+              YouTube Community
+            </span>
+            <CopyButton text={data.youtube_community} accent="#F87171" />
           </div>
-          <p className="whitespace-pre-wrap">{data.youtube_community}</p>
+          <YTCommunityMockup text={data.youtube_community} />
         </div>
       </div>
     </ResultCard>
