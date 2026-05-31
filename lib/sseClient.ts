@@ -1,8 +1,6 @@
 import type {
   AgentCompleteEvent,
   AgentErrorEvent,
-  AgentKey,
-  AgentPayloadMap,
   SSEEvent,
   TranscriptChunk,
   UserPreferences,
