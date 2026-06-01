@@ -35,6 +35,8 @@ import {
 import { useStreamsnap } from "@/store/useStreamsnap";
 import styles from "./landing.module.css";
 
+const HOW_IT_WORKS_YT_URL = "https://youtu.be/4ElhYqyM5ys";
+
 // ─── YouTube URL validation ───────────────────────────────────────────────────
 function isValidYouTubeUrl(raw: string): boolean {
   const trimmed = raw.trim();
@@ -193,7 +195,7 @@ export default function LandingPage() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
             <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>Features</a>
-            <a href="#how-it-works" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>How it works</a>
+            <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>How it works</a>
             <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>FAQ</a>
             <Link href="/app" className={styles.ctaPrimary} style={{ padding: "9px 18px", fontSize: 13, borderRadius: 8 }}>
               Try free <ArrowRight size={13} />
@@ -911,7 +913,7 @@ export default function LandingPage() {
             <Link href="/app" className={styles.ctaPrimary} style={{ fontSize: 16, padding: "16px 32px" }}>
               Generate my content pack <ArrowRight size={15} />
             </Link>
-            <a href="#how-it-works" className={styles.ctaGhost} style={{ fontSize: 16, padding: "16px 32px" }}>
+            <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" className={styles.ctaGhost} style={{ fontSize: 16, padding: "16px 32px" }}>
               See how it works
             </a>
           </div>
@@ -933,7 +935,7 @@ export default function LandingPage() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>Features</a>
-            <a href="#how-it-works" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>How it works</a>
+            <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>How it works</a>
             <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>FAQ</a>
             <span style={{ fontSize: 12, color: "var(--lp-muted)" }}>© 2026 Streamsnap</span>
           </div>
