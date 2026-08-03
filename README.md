@@ -46,3 +46,7 @@ frontend/
 - **Shadcn primitives** live under `components/ui/`.
 - **No Vercel AI SDK** and no `app/api/` route handlers — all backend calls go directly via CORS.
 - The SSE reader (`sseClient.ts`) uses a custom `fetch` + `ReadableStream` approach instead of `EventSource` because `EventSource` cannot POST a body.
+
+
+# Test YT Stream Link 
+https://www.youtube.com/live/mBhkD0iFf4w?si=fMmzIIE6bgkStVm- 
