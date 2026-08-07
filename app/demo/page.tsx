@@ -4,8 +4,10 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Zap, ArrowRight } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
+import { CANONICAL_AGENTS } from "@/lib/agentMeta";
 
 import { VideoMetaBar } from "@/components/VideoMetaBar";
+import { AgentProgress } from "@/components/AgentProgress";
 import { SummaryCard } from "@/components/SummaryCard";
 import { TitlesCard } from "@/components/TitlesCard";
 import { ChaptersCard } from "@/components/ChaptersCard";
@@ -27,14 +29,109 @@ import {
   DEMO_CLIPS,
   DEMO_SOCIAL,
 } from "@/lib/demoData";
+import type { AgentKey, AgentPayloadMap } from "@/types";
+
+// How long each card "takes" to generate, staggered one after another.
+const TRANSCRIPT_DELAY_MS = 900;
+const FIRST_AGENT_DELAY_MS = 500;
+const AGENT_STEP_MS = 750;
+const DONE_DELAY_MS = 400;
+
+const DEMO_AGENT_DATA: AgentPayloadMap = {
+  summary: DEMO_SUMMARY,
+  titles: DEMO_TITLES,
+  chapters: DEMO_CHAPTERS,
+  description: DEMO_DESCRIPTION,
+  pinned_comment: DEMO_PINNED_COMMENT,
+  thumbnail: DEMO_THUMBNAIL,
+  clips: DEMO_CLIPS,
+  social: DEMO_SOCIAL,
+};
 
 export default function DemoPage() {
-  const setStreamUrl = useStreamsnap((s) => s.setStreamUrl);
+  const runStatus = useStreamsnap((s) => s.runStatus);
+  const videoMetadata = useStreamsnap((s) => s.videoMetadata);
+  const agentStatus = useStreamsnap((s) => s.agentStatus);
+  const agentResults = useStreamsnap((s) => s.agentResults);
 
-  // Seed the store so SocialCard share buttons use the demo URL.
+  const reset = useStreamsnap((s) => s.reset);
+  const setPreferences = useStreamsnap((s) => s.setPreferences);
+  const setStreamUrl = useStreamsnap((s) => s.setStreamUrl);
+  const startTranscript = useStreamsnap((s) => s.startTranscript);
+  const setTranscript = useStreamsnap((s) => s.setTranscript);
+  const startGenerating = useStreamsnap((s) => s.startGenerating);
+  const recordAgentComplete = useStreamsnap((s) => s.recordAgentComplete);
+  const markDone = useStreamsnap((s) => s.markDone);
+
+  // Simulate a generation run: fetch transcript, then complete each
+  // agent card one by one — no backend calls, just staged store updates
+  // so the status tab (AgentProgress) and card grid animate like a real run.
+  // Cleanup cancels any pending timers, so this stays correct even if the
+  // effect re-fires (e.g. React StrictMode's dev double-invoke).
   useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    reset();
+    setPreferences({
+      enabledFeatures: {
+        summary: true,
+        titles: true,
+        chapters: true,
+        description: true,
+        pinnedComment: true,
+        thumbnail: true,
+        clips: true,
+        social: true,
+      },
+    });
     setStreamUrl(DEMO_STREAM_URL);
-  }, [setStreamUrl]);
+    startTranscript();
+
+    timers.push(
+      setTimeout(() => {
+        setTranscript(DEMO_VIDEO_METADATA, []);
+        startGenerating();
+
+        CANONICAL_AGENTS.forEach((agent, i) => {
+          timers.push(
+            setTimeout(() => {
+              const key = agent.key as AgentKey;
+              recordAgentComplete(key, DEMO_AGENT_DATA[key]);
+
+              if (i === CANONICAL_AGENTS.length - 1) {
+                timers.push(setTimeout(() => markDone(), DONE_DELAY_MS));
+              }
+            }, FIRST_AGENT_DELAY_MS + i * AGENT_STEP_MS)
+          );
+        });
+      }, TRANSCRIPT_DELAY_MS)
+    );
+
+    return () => {
+      timers.forEach(clearTimeout);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function renderCard(key: string, animDelay = 0) {
+    const status = agentStatus[key as AgentKey];
+    if (status !== "complete") return null;
+
+    const data = agentResults[key as AgentKey];
+    if (!data) return null;
+
+    switch (key) {
+      case "summary": return <SummaryCard key={key} data={data as AgentPayloadMap["summary"]} animDelay={animDelay} />;
+      case "titles": return <TitlesCard key={key} data={data as AgentPayloadMap["titles"]} animDelay={animDelay} />;
+      case "chapters": return <ChaptersCard key={key} data={data as AgentPayloadMap["chapters"]} animDelay={animDelay} />;
+      case "description": return <DescriptionCard key={key} data={data as AgentPayloadMap["description"]} animDelay={animDelay} />;
+      case "pinned_comment": return <PinnedCommentCard key={key} data={data as AgentPayloadMap["pinned_comment"]} animDelay={animDelay} />;
+      case "thumbnail": return <ThumbnailCard key={key} data={data as AgentPayloadMap["thumbnail"]} animDelay={animDelay} />;
+      case "clips": return <ClipsCard key={key} data={data as AgentPayloadMap["clips"]} animDelay={animDelay} />;
+      case "social": return <SocialCard key={key} data={data as AgentPayloadMap["social"]} animDelay={animDelay} />;
+      default: return null;
+    }
+  }
 
   return (
     <>
@@ -103,64 +200,65 @@ export default function DemoPage() {
           </Link>
         </div>
 
-        <VideoMetaBar
-          title={DEMO_VIDEO_METADATA.title}
-          duration={DEMO_VIDEO_METADATA.duration}
-          channel={DEMO_VIDEO_METADATA.channel}
-        />
+        {videoMetadata && (
+          <VideoMetaBar
+            title={videoMetadata.title}
+            duration={videoMetadata.duration}
+            channel={videoMetadata.channel}
+          />
+        )}
 
-        {/* Cards — same grid as /app with staggered entrance */}
+        {/* Live status tab — mirrors the real /app generation flow */}
+        <div className="mb-6">
+          <AgentProgress />
+        </div>
+
+        {/* Cards — appear one by one as each simulated agent completes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <SummaryCard data={DEMO_SUMMARY} animDelay={0} />
-          <TitlesCard data={DEMO_TITLES} animDelay={80} />
-          <ChaptersCard data={DEMO_CHAPTERS} animDelay={160} />
-          <DescriptionCard data={DEMO_DESCRIPTION} animDelay={240} />
-          <PinnedCommentCard data={DEMO_PINNED_COMMENT} animDelay={320} />
-          <ThumbnailCard data={DEMO_THUMBNAIL} animDelay={400} />
-          <ClipsCard data={DEMO_CLIPS} animDelay={480} />
-          <SocialCard data={DEMO_SOCIAL} animDelay={560} />
+          {CANONICAL_AGENTS.map((agent) => renderCard(agent.key))}
         </div>
 
-        {/* Bottom CTA */}
-        <div
-          className="mt-8 rounded-2xl border p-8 text-center card-slide-in"
-          style={{
-            borderColor: "rgba(139,92,246,0.2)",
-            background:
-              "radial-gradient(ellipse at center top, rgba(139,92,246,0.08) 0%, transparent 60%)",
-            animationDelay: "640ms",
-          }}
-        >
+        {/* Bottom CTA — only once the simulated run is done */}
+        {runStatus === "done" && (
           <div
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium mb-4"
+            className="mt-8 rounded-2xl border p-8 text-center card-slide-in"
             style={{
-              borderColor: "rgba(139,92,246,0.3)",
-              background: "rgba(139,92,246,0.1)",
-              color: "#c4b5fd",
+              borderColor: "rgba(139,92,246,0.2)",
+              background:
+                "radial-gradient(ellipse at center top, rgba(139,92,246,0.08) 0%, transparent 60%)",
             }}
           >
-            <Zap size={10} />
-            Free to try · No login required
+            <div
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium mb-4"
+              style={{
+                borderColor: "rgba(139,92,246,0.3)",
+                background: "rgba(139,92,246,0.1)",
+                color: "#c4b5fd",
+              }}
+            >
+              <Zap size={10} />
+              Free to try · No login required
+            </div>
+            <p className="text-sm font-semibold text-white/90 mb-1">
+              This is what Streamsnap generates for your stream in ~30 seconds.
+            </p>
+            <p className="text-xs text-[#a1a1aa] mb-6 max-w-sm mx-auto leading-relaxed">
+              Paste any public YouTube VOD or recently ended live stream URL to get your own
+              content pack.
+            </p>
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              style={{
+                background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
+                boxShadow: "0 0 30px rgba(139,92,246,0.35)",
+              }}
+            >
+              Generate my content pack
+              <ArrowRight size={14} />
+            </Link>
           </div>
-          <p className="text-sm font-semibold text-white/90 mb-1">
-            This is what Streamsnap generates for your stream in ~30 seconds.
-          </p>
-          <p className="text-xs text-[#a1a1aa] mb-6 max-w-sm mx-auto leading-relaxed">
-            Paste any public YouTube VOD or recently ended live stream URL to get your own
-            content pack.
-          </p>
-          <Link
-            href="/app"
-            className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{
-              background: "linear-gradient(135deg, #8B5CF6, #6366F1)",
-              boxShadow: "0 0 30px rgba(139,92,246,0.35)",
-            }}
-          >
-            Generate my content pack
-            <ArrowRight size={14} />
-          </Link>
-        </div>
+        )}
       </main>
     </>
   );

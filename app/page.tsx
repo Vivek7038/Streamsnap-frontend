@@ -31,11 +31,13 @@ import {
   CheckCircle2,
   X,
   Play,
+  PlayCircle,
 } from "lucide-react";
 import { useStreamsnap } from "@/store/useStreamsnap";
 import styles from "./landing.module.css";
 
 const HOW_IT_WORKS_YT_URL = "https://youtu.be/4ElhYqyM5ys";
+const DEMO_STREAM_LINK = "https://www.youtube.com/live/hS1YqcewH0c?si=sLmvQCOu9ItwyIKJ";
 
 // ─── YouTube URL validation ───────────────────────────────────────────────────
 function isValidYouTubeUrl(raw: string): boolean {
@@ -127,6 +129,12 @@ export default function LandingPage() {
     if (enabledKeys) params.set("features", enabledKeys);
 
     router.push(`/app?${params.toString()}`);
+  }
+
+  function handleUseDemoLink() {
+    setHeroUrl(DEMO_STREAM_LINK);
+    setHeroError(null);
+    router.push("/demo");
   }
 
   const toggleFaq = (i: number) => {
@@ -269,6 +277,16 @@ export default function LandingPage() {
             <p style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 10, alignSelf: "flex-start", maxWidth: 540, width: "100%" }}>
               youtube.com/watch?v=… · youtu.be/… · youtube.com/live/…
             </p>
+
+            {/* Use demo stream link */}
+            <button
+              type="button"
+              onClick={handleUseDemoLink}
+              className={styles.demoLinkBtn}
+            >
+              <PlayCircle size={13} />
+              Use demo stream link
+            </button>
 
             {/* Customize Output accordion */}
             <div className={styles.customizeWrap}>
