@@ -194,7 +194,7 @@ export default function LandingPage() {
 
       {/* ── NAVBAR ───────────────────────────────────────────────────────── */}
       <nav className={styles.navbar}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 32px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className={styles.navInner}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <div style={{ width: 28, height: 28, borderRadius: 8, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Zap size={14} color="white" />
@@ -202,9 +202,9 @@ export default function LandingPage() {
             <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--lp-text)" }}>Streamsnap</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-            <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>Features</a>
-            <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>How it works</a>
-            <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>FAQ</a>
+            <a href="#features" className={styles.navLink} style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>Features</a>
+            <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" className={styles.navLink} style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>How it works</a>
+            <a href="#faq" className={styles.navLink} style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none", fontWeight: 450 }}>FAQ</a>
             <Link href="/app" className={styles.ctaPrimary} style={{ padding: "9px 18px", fontSize: 13, borderRadius: 8 }}>
               Try free <ArrowRight size={13} />
             </Link>
@@ -214,8 +214,8 @@ export default function LandingPage() {
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section
-        className={styles.gridBg}
-        style={{ position: "relative", overflow: "hidden", padding: "100px 32px 120px", textAlign: "center" }}
+        className={`${styles.gridBg} ${styles.heroSection}`}
+        style={{ position: "relative", overflow: "hidden", textAlign: "center" }}
       >
         <div className={styles.heroOrb} aria-hidden="true" />
         <div className={styles.heroOrb2} aria-hidden="true" />
@@ -383,7 +383,7 @@ export default function LandingPage() {
           </div>
 
           {/* Stats strip */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 32, marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--lp-border)", flexWrap: "wrap" }}>
+          <div className={styles.statsStrip} style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--lp-border)", flexWrap: "wrap" }}>
             {[
               { val: "~30s", label: "Generation time" },
               { val: "8", label: "Output cards" },
@@ -391,7 +391,7 @@ export default function LandingPage() {
               { val: "0", label: "Logins required" },
             ].map((stat, i) => (
               <div key={stat.label} style={{ display: "contents" }}>
-                {i > 0 && <div style={{ width: 1, height: 36, background: "var(--lp-border)", flexShrink: 0 }} />}
+                {i > 0 && <div className={styles.statDivider} style={{ width: 1, height: 36, background: "var(--lp-border)", flexShrink: 0 }} />}
                 <div style={{ textAlign: "center" }}>
                   <div style={{ fontSize: 28, fontWeight: 800, color: "var(--lp-text)", letterSpacing: "-0.04em" }}>{stat.val}</div>
                   <div style={{ fontSize: 12, color: "var(--lp-muted)", marginTop: 2 }}>{stat.label}</div>
@@ -403,7 +403,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── PROBLEM SECTION ─────────────────────────────────────────────── */}
-      <section style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+      <section className={styles.sectionPad} style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
           <div className={styles.sectionLabel}>
             <Clock size={12} />
@@ -417,7 +417,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }}>
+        <div className={styles.twoColGrid} style={{ display: "grid", gap: 24, alignItems: "start" }}>
           {/* Timeline */}
           <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 36 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32 }}>
@@ -433,9 +433,9 @@ export default function LandingPage() {
               { task: "Pinned comment", w: 50, time: "5 min" },
             ].map((row, i, arr) => (
               <div key={row.task} className={styles.timelineTask} style={i === arr.length - 1 ? { borderBottom: "none" } : {}}>
-                <div style={{ width: 140, fontSize: 13, color: "var(--lp-muted2)", flexShrink: 0 }}>{row.task}</div>
-                <div className={styles.timelineBar} style={{ width: row.w }} />
-                <div style={{ fontSize: 12, color: "#f87171", marginLeft: "auto" }}>{row.time}</div>
+                <div className={styles.timelineTaskLabel} style={{ fontSize: 13, color: "var(--lp-muted2)", flexShrink: 0 }}>{row.task}</div>
+                <div className={styles.timelineBar} style={{ width: row.w, maxWidth: "34%" }} />
+                <div style={{ fontSize: 12, color: "#f87171", marginLeft: "auto", flexShrink: 0 }}>{row.time}</div>
               </div>
             ))}
             <div style={{ marginTop: 28, padding: 16, background: "rgba(255,80,80,0.05)", border: "1px solid rgba(255,80,80,0.1)", borderRadius: 10, display: "flex", alignItems: "center", gap: 12 }}>
@@ -493,7 +493,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── HOW IT WORKS ────────────────────────────────────────────────── */}
-      <section id="how-it-works" style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+      <section id="how-it-works" className={styles.sectionPad} style={{ background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 64 }}>
             <div className={styles.sectionLabel}>
@@ -505,10 +505,10 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, position: "relative" }}>
-            {/* Connecting lines — z-index 0 so cards render above them */}
-            <div style={{ position: "absolute", top: 52, left: "calc(33.33% - 16px)", width: "calc(33.33% + 32px)", height: 1, background: "linear-gradient(90deg,rgba(139,92,246,0.45),rgba(99,102,241,0.45))", pointerEvents: "none", zIndex: 0 }} />
-            <div style={{ position: "absolute", top: 52, left: "calc(66.66% - 16px)", width: "calc(33.33% + 16px)", height: 1, background: "linear-gradient(90deg,rgba(99,102,241,0.45),rgba(99,102,241,0.08))", pointerEvents: "none", zIndex: 0 }} />
+          <div className={styles.threeColGrid} style={{ display: "grid", gap: 24, position: "relative" }}>
+            {/* Connecting lines — z-index 0 so cards render above them; hidden when stacked on mobile */}
+            <div className={styles.stepConnector} style={{ position: "absolute", top: 52, left: "calc(33.33% - 16px)", width: "calc(33.33% + 32px)", height: 1, background: "linear-gradient(90deg,rgba(139,92,246,0.45),rgba(99,102,241,0.45))", pointerEvents: "none", zIndex: 0 }} />
+            <div className={styles.stepConnector} style={{ position: "absolute", top: 52, left: "calc(66.66% - 16px)", width: "calc(33.33% + 16px)", height: 1, background: "linear-gradient(90deg,rgba(99,102,241,0.45),rgba(99,102,241,0.08))", pointerEvents: "none", zIndex: 0 }} />
 
             {/* Step 1 */}
             <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal}`} style={{ padding: 32, background: "#0d0d12", zIndex: 1 }}>
@@ -556,7 +556,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── FEATURE BENTO GRID ──────────────────────────────────────────── */}
-      <section id="features" style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+      <section id="features" className={styles.sectionPad} style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 64 }}>
           <div className={styles.sectionLabel}>
             <LayoutGrid size={12} />
@@ -675,8 +675,8 @@ export default function LandingPage() {
           {/* 5. SEO Description — 2 cols */}
           <div data-reveal data-mouse-track className={`${styles.featureCard} ${styles.reveal} ${styles.bentoSpan2}`}
             style={{ padding: 28, background: "linear-gradient(135deg,rgba(99,102,241,0.05) 0%,rgba(8,8,8,0) 60%)" }}>
-            <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
-              <div style={{ flexShrink: 0, maxWidth: 200 }}>
+            <div className={styles.seoDescRow} style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
+              <div className={styles.seoDescSidebar} style={{ flexShrink: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
                   <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(99,102,241,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <FileText size={16} color="#818CF8" />
@@ -799,7 +799,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── BEFORE / AFTER ──────────────────────────────────────────────── */}
-      <section style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+      <section className={styles.sectionPad} style={{ background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
         <div style={{ maxWidth: 1000, margin: "0 auto" }}>
           <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
             <div className={styles.sectionLabel}>
@@ -811,7 +811,7 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "stretch" }}>
+          <div className={styles.twoColGrid} style={{ display: "grid", gap: 20, alignItems: "stretch" }}>
             {/* Before */}
             <div data-reveal className={`${styles.beforeCard} ${styles.reveal}`}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
@@ -861,7 +861,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── USE CASES ───────────────────────────────────────────────────── */}
-      <section style={{ padding: "100px 32px", maxWidth: 1200, margin: "0 auto" }}>
+      <section className={styles.sectionPad} style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 60 }}>
           <div className={styles.sectionLabel}>
             <Users size={12} />
@@ -871,7 +871,7 @@ export default function LandingPage() {
             Built for every kind<br /><span className={styles.gradientText}>of live creator.</span>
           </h2>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 14 }}>
+        <div className={styles.useCaseGrid} style={{ display: "grid", gap: 14 }}>
           {[
             { emoji: "💻", title: "Live Coders", desc: "Turn build streams into searchable replays, clip the best hacking moments." },
             { emoji: "🎮", title: "Gamers", desc: "Find hype moments, craft community posts, package epic gameplay." },
@@ -889,7 +889,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────────────────── */}
-      <section id="faq" style={{ padding: "100px 32px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
+      <section id="faq" className={styles.sectionPad} style={{ background: "rgba(255,255,255,0.015)", borderTop: "1px solid var(--lp-border)", borderBottom: "1px solid var(--lp-border)" }}>
         <div style={{ maxWidth: 680, margin: "0 auto" }}>
           <div data-reveal className={styles.reveal} style={{ textAlign: "center", marginBottom: 56 }}>
             <div className={styles.sectionLabel}>
@@ -914,7 +914,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── FINAL CTA ───────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 32px", position: "relative", overflow: "hidden", textAlign: "center" }}>
+      <section className={styles.finalCtaSection} style={{ position: "relative", overflow: "hidden", textAlign: "center" }}>
         <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 700, height: 500, background: "radial-gradient(ellipse at center,rgba(139,92,246,0.2) 0%,rgba(99,102,241,0.1) 35%,transparent 70%)", filter: "blur(60px)", pointerEvents: "none" }} aria-hidden="true" />
         <div data-reveal className={styles.reveal} style={{ position: "relative", zIndex: 2, maxWidth: 620, margin: "0 auto" }}>
           <span className={styles.badge} style={{ marginBottom: 24, display: "inline-flex" }}>
@@ -943,15 +943,15 @@ export default function LandingPage() {
 
       {/* ── FOOTER ──────────────────────────────────────────────────────── */}
       <footer style={{ borderTop: "1px solid var(--lp-border)", padding: "40px 32px" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className={styles.footerInner} style={{ maxWidth: 1200, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div style={{ width: 24, height: 24, borderRadius: 6, background: "linear-gradient(135deg,#8B5CF6,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Zap size={12} color="white" />
             </div>
             <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--lp-text)" }}>Streamsnap</span>
             <span style={{ fontSize: 12, color: "var(--lp-muted)", marginLeft: 8 }}>Turn streams into content packs.</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap", justifyContent: "center" }}>
             <a href="#features" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>Features</a>
             <a href={HOW_IT_WORKS_YT_URL} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>How it works</a>
             <a href="#faq" style={{ fontSize: 13, color: "var(--lp-muted)", textDecoration: "none" }}>FAQ</a>

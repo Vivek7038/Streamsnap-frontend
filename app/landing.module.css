@@ -731,3 +731,158 @@
 .bentoGlowPulse {
   animation: bentoGlowPulse 1.6s ease-in-out infinite;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE LAYOUT — mobile fixes
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Navbar ─────────────────────────────────────────────────────────────── */
+.navInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navLink {
+  white-space: nowrap;
+}
+
+/* ─── Generic section padding ───────────────────────────────────────────── */
+.sectionPad {
+  padding: 100px 32px;
+}
+
+.heroSection {
+  padding: 100px 32px 120px;
+}
+
+.finalCtaSection {
+  padding: 120px 32px;
+}
+
+/* ─── Two / three column layout grids ───────────────────────────────────── */
+.twoColGrid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.threeColGrid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stepConnector {
+  display: block;
+}
+
+/* ─── Timeline task label (problem section) ─────────────────────────────── */
+.timelineTaskLabel {
+  width: 140px;
+}
+
+/* ─── SEO description bento item ────────────────────────────────────────── */
+.seoDescSidebar {
+  max-width: 200px;
+}
+
+/* ─── Use case cards ─────────────────────────────────────────────────────── */
+.useCaseGrid {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* ─── Stats strip ────────────────────────────────────────────────────────── */
+.statsStrip {
+  gap: 32px;
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
+.footerInner {
+  text-align: center;
+}
+
+/* ─── Tablet / narrow desktop ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .twoColGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .useCaseGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ─── Tablet ─────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sectionPad {
+    padding: 64px 20px;
+  }
+
+  .heroSection {
+    padding: 72px 20px 88px;
+  }
+
+  .finalCtaSection {
+    padding: 80px 20px;
+  }
+
+  .threeColGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .stepConnector {
+    display: none;
+  }
+
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bentoSpan2,
+  .bentoRowSpan2 {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .seoDescRow {
+    flex-direction: column;
+  }
+
+  .seoDescSidebar {
+    max-width: 100%;
+  }
+
+  .useCaseGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ─── Phone ──────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .navInner {
+    padding: 0 16px;
+  }
+
+  .navLink {
+    display: none;
+  }
+
+  .statsStrip {
+    gap: 20px 28px;
+  }
+
+  .statDivider {
+    display: none;
+  }
+
+  .timelineTaskLabel {
+    width: 96px;
+  }
+
+  .footerInner {
+    flex-direction: column;
+    justify-content: center;
+  }
+}
